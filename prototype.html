@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Deewar Bolti Hai — prototype</title>
+<style>
+body{font-family:system-ui,sans-serif;background:#14161f;color:#e8eaf2;margin:0;padding:24px;max-width:860px;margin:auto}
+h1{font-size:28px} .sub{color:#9aa3b8}
+.wall{position:relative;height:420px;border-radius:16px;overflow:hidden;background:linear-gradient(160deg,#3a3f52,#262a3a);border:1px solid #444a63}
+.brick{position:absolute;inset:0;opacity:0;transition:opacity .6s;background:
+ repeating-linear-gradient(0deg,#7a4a3a 0 38px,#5d382c 38px 42px),
+ repeating-linear-gradient(90deg,transparent 0 90px,rgba(0,0,0,.35) 90px 94px)}
+.wall.open .brick{opacity:1}
+.zone{position:absolute;border-radius:10px;opacity:0;transition:opacity .6s;font-size:13px;padding:6px 8px;font-weight:600}
+.wall.open .zone{opacity:.92}
+.danger{left:52%;top:8%;width:16%;height:78%;background:rgba(220,60,60,.55);border:2px dashed #ff7b7b;color:#fff}
+.safe{left:8%;top:18%;width:34%;height:52%;background:rgba(50,190,110,.4);border:2px dashed #5eeaa0;color:#eafff2}
+.switch{position:absolute;left:47%;top:46%;background:#f2f2f2;color:#222;border-radius:6px;padding:8px 6px;font-size:11px}
+.tv{position:absolute;left:12%;top:24%;width:26%;height:34%;border:3px solid #111;background:#0b0e18;border-radius:6px;display:grid;place-items:center;color:#7dd3fc}
+button{background:#7aa2f7;color:#0b0e18;border:0;border-radius:999px;padding:12px 18px;font-weight:700;cursor:pointer;margin:8px 8px 0 0}
+button.alt{background:#2a2f45;color:#e8eaf2}
+.card{background:#1d2130;border:1px solid #343a52;border-radius:14px;padding:16px;margin-top:16px}
+.mistri{font-style:italic;color:#ffd479}
+</style></head><body>
+<h1>Deewar Bolti Hai</h1><p class="sub">Living-room wall · captured before plastering, explained by the plumber in his own words.</p>
+<div class="wall" id="wall">
+ <div class="brick"></div>
+ <div class="zone safe">SAFE — drill here</div>
+ <div class="zone danger">HOT-WATER LINE — do not drill</div>
+ <div class="switch">switch</div><div class="tv">TV?</div>
+</div>
+<button onclick="ask()">🎙 Ask: “Yahan TV laga sakta hoon?”</button>
+<button class="alt" onclick="valve()">🎙 “Main valve kahan hai?”</button>
+<div class="card" id="answer">Point at the finished wall and ask. The house remembers.</div>
+<script>
+function ask(){
+ document.getElementById('wall').classList.add('open');
+ document.getElementById('answer').innerHTML=
+  '<p class="mistri">🔊 Plumber (original voice note): “Yeh garam paani ki line hai, switch ke upar se jaati hai. Left side khali hai.”</p>'+
+  '<p><b>Answer:</b> Switch ke right side mein garam paani ki line hai — wahan drill mat karo. TV left side lagao, woh zone safe hai.</p>';
+}
+function valve(){
+ document.getElementById('answer').innerHTML='<p><b>House memory:</b> Main valve bathroom ke bahar, washbasin ke neeche hai. Paint code: Asian Paints 8432. Tile batch: Kajaria B-2214.</p>';
+}
+</script></body></html>

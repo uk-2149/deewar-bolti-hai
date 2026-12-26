@@ -1,0 +1,147 @@
+{
+  "home": {
+    "id": "home-1",
+    "name": "Top floor (own home)"
+  },
+  "memoryItems": [
+    {
+      "homeId": "home-1",
+      "id": "mem-1",
+      "kind": "main_valve",
+      "label": "Main valve",
+      "value": "Bathroom ke bahar, washbasin ke neeche"
+    },
+    {
+      "homeId": "home-1",
+      "id": "mem-2",
+      "kind": "paint_code",
+      "label": "Living room paint",
+      "value": "Asian Paints 8432"
+    },
+    {
+      "homeId": "home-1",
+      "id": "mem-3",
+      "kind": "tile_batch",
+      "label": "Bathroom tile batch",
+      "value": "Kajaria B-2214"
+    }
+  ],
+  "rooms": [
+    {
+      "homeId": "home-1",
+      "id": "room-1",
+      "name": "Living room"
+    }
+  ],
+  "voiceNotes": [
+    {
+      "id": "note-1",
+      "language": "hi",
+      "speakerRole": "plumber",
+      "tags": [
+        {
+          "label": "hot-water line",
+          "positionHint": "switch ke upar / right side",
+          "type": "pipe"
+        }
+      ],
+      "transcript": "Yeh garam paani ki line hai, switch ke upar se jaati hai. Left side khali hai.",
+      "wallId": "wall-1"
+    }
+  ],
+  "walls": [
+    {
+      "capturedAt": "2026-12-26",
+      "id": "wall-1",
+      "name": "TV wall",
+      "photoUrl": "sample/tv-wall-pre-plaster.jpg",
+      "roomId": "room-1",
+      "widthCm": 360,
+      "heightCm": 300,
+      "anchors": [
+        {
+          "kind": "switchboard",
+          "xCm": 216,
+          "yCm": 120
+        },
+        {
+          "kind": "floor_line",
+          "xCm": 0,
+          "yCm": 0
+        }
+      ]
+    }
+  ],
+  "zones": [
+    {
+      "id": "zone-1",
+      "kind": "danger",
+      "label": "Hot-water line",
+      "polygon": [
+        {
+          "x": 0.52,
+          "y": 0.08
+        },
+        {
+          "x": 0.68,
+          "y": 0.08
+        },
+        {
+          "x": 0.68,
+          "y": 0.86
+        },
+        {
+          "x": 0.52,
+          "y": 0.86
+        }
+      ],
+      "wallId": "wall-1"
+    },
+    {
+      "id": "zone-2",
+      "kind": "safe",
+      "label": "Safe to drill",
+      "polygon": [
+        {
+          "x": 0.08,
+          "y": 0.18
+        },
+        {
+          "x": 0.42,
+          "y": 0.18
+        },
+        {
+          "x": 0.42,
+          "y": 0.7
+        },
+        {
+          "x": 0.08,
+          "y": 0.7
+        }
+      ],
+      "wallId": "wall-1"
+    }
+  ],
+  "paths": [
+    {
+      "id": "path-1",
+      "wallId": "wall-1",
+      "kind": "pipe",
+      "label": "Hot-water line",
+      "widthCm": 5,
+      "depthCm": 4,
+      "safetyMarginCm": 10,
+      "pointsCm": [
+        {
+          "x": 216,
+          "y": 255
+        },
+        {
+          "x": 216,
+          "y": 40
+        }
+      ],
+      "voiceNoteId": "note-1"
+    }
+  ]
+}
