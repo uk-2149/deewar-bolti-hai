@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState } from "react";
+import { Steps } from "@/components/steps";
 import { ANCHOR_LABEL, WallView } from "@/components/wall-view";
 import { cmToPhoto } from "@/lib/geometry";
 import { SAFETY_MARGIN_CM, type Anchor, type Point, type WallPath } from "@/lib/home";
@@ -12,7 +13,7 @@ type Tool = "anchor" | "path" | "safe";
 
 const HELP: Record<Tool, string> = {
   anchor: "Switchboard, darwaza ya khidki pe tap karo — jo plaster ke baad bhi dikhega.",
-  path: "Pipe ya wire ke raste pe ek-ek karke tap karo, phir save karo.",
+  path: "Pipe ya wire ke raste pe ek-ek karke tap karo, phir neeche save karo.",
   safe: "Khali jagah ke do ulte kono pe tap karo. Sirf woh jagah jo mistri ne khali batayi.",
 };
 
@@ -30,7 +31,7 @@ export default function MarkPage() {
     return (
       <main>
         <p>Yeh deewar nahi mili.</p>
-        <Link href="/">← Ghar</Link>
+        <Link className="back" href="/">← Ghar</Link>
       </main>
     );
   }
@@ -87,13 +88,17 @@ export default function MarkPage() {
 
   return (
     <main>
-      <Link href={`/wall/${wallId}`}>← {wall.name}</Link>
+      <Link className="back" href={`/wall/${wallId}`}>← {wall.name}</Link>
+      <Steps
+        wallId={wallId}
+        done={[Boolean(wall.capturedAt), notes.length > 0, paths.length + zones.length > 0]}
+        current={2}
+      />
       <h1>Nishaan lagao</h1>
-      <p className="sub">{HELP[tool]}</p>
       {saveError && <div className="error">{saveError}</div>}
 
-      <section className="card">
-        <div className="row">
+      <section>
+        <div className="row fill tools">
           {(["anchor", "path", "safe"] as const).map((t) => (
             <button
               key={t}
@@ -125,10 +130,12 @@ export default function MarkPage() {
           </div>
         )}
 
+        <p className="lead">{HELP[tool]}</p>
         <WallView wall={wall} data={data} showZones draftCm={points} onTap={onTap} />
 
         {tool === "path" && (
           <form
+            className="paper"
             onSubmit={(e) => {
               e.preventDefault();
               void savePath();
@@ -208,8 +215,8 @@ export default function MarkPage() {
       </section>
 
       {paths.length + zones.length + wall.anchors.length > 0 && (
-        <section className="card">
-          <p className="prompt">Is deewar pe</p>
+        <section className="paper">
+          <h2>Is deewar pe</h2>
           {wall.anchors
             .filter((a) => a.kind !== "floor_line")
             .map((a) => (
@@ -229,20 +236,20 @@ export default function MarkPage() {
           {paths.map((p) => (
             <Item
               key={p.id}
-              name={`⚠ ${p.label} (${p.safetyMarginCm} cm margin)`}
+              name={`${p.label} (${p.safetyMarginCm} cm margin)`}
               onRemove={() => update((d) => ({ ...d, paths: d.paths.filter((x) => x.id !== p.id) }))}
             />
           ))}
           {zones.map((z) => (
             <Item
               key={z.id}
-              name={`${z.kind === "safe" ? "✓" : "⚠"} ${z.label} (area)`}
+              name={z.kind === "safe" ? `✓ ${z.label} (area)` : `${z.label} (khatra area)`}
               onRemove={() => update((d) => ({ ...d, zones: d.zones.filter((x) => x.id !== z.id) }))}
             />
           ))}
         </section>
       )}
-      <Link className="btn" href={`/wall/${wallId}`}>
+      <Link className="btn last" href={`/wall/${wallId}`}>
         Ho gaya, deewar se poochho →
       </Link>
     </main>

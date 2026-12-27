@@ -62,12 +62,19 @@ export function WallView(props: {
         // eslint-disable-next-line @next/next/no-img-element
         <img src={photo} alt={`${wall.name}, plaster se pehle`} onError={() => setBrokenPhoto(photo)} />
       ) : (
-        <span className="no-photo">Asli photo nahi hai — sirf drawing</span>
+        <span className="no-photo">Asli photo nahi hai, sirf drawing</span>
       )}
 
       {props.showZones && (
         <>
           <svg viewBox={`0 0 ${wall.widthCm} ${wall.heightCm}`} preserveAspectRatio="none" aria-hidden>
+            <defs>
+              {/* Stripes, so danger does not depend on seeing red. */}
+              <pattern id="danger-stripes" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                <rect width="12" height="12" fill="#c4161c" fillOpacity=".7" />
+                <rect width="5" height="12" fill="#fff" fillOpacity=".55" />
+              </pattern>
+            </defs>
             {zones.map((z) => (
               <polygon
                 key={z.id}
@@ -84,6 +91,7 @@ export function WallView(props: {
                   points={line(p.pointsCm)}
                   strokeWidth={2 * dangerRadiusCm(p)}
                 />
+                <polyline className="path-edge" points={line(p.pointsCm)} strokeWidth={p.widthCm + 3} />
                 <polyline className={`path-${p.kind}`} points={line(p.pointsCm)} strokeWidth={p.widthCm} />
               </g>
             ))}
@@ -98,7 +106,7 @@ export function WallView(props: {
                 className={`tag-${z.kind}`}
                 style={at({ x: (box.minX + box.maxX) / 2, y: (box.minY + box.maxY) / 2 })}
               >
-                {z.kind === "safe" ? "✓" : "⚠"} {z.label}
+                {z.kind === "safe" ? "✓ " : ""}{z.label}
               </span>
             );
           })}
@@ -111,7 +119,7 @@ export function WallView(props: {
                 className="tag-danger"
                 style={at({ x: box.maxY - box.minY > 20 ? top.x : (box.minX + box.maxX) / 2, y: top.y })}
               >
-                ⚠ {p.label}
+                {p.label}
               </span>
             );
           })}

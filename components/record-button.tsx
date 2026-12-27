@@ -1,11 +1,16 @@
 "use client";
 
-import { useRecorder } from "@/lib/voice";
+import { MAX_SECONDS, useRecorder } from "@/lib/voice";
+import { MicIcon, StopIcon } from "./icons";
 
-/** The one big button. */
+const clock = (s: number) => `00:${String(s).padStart(2, "0")}`;
+
+/** The one big button, drawn as a doorbell. `big` is mistri mode. */
 export function RecordButton(props: {
   busy: boolean;
   status: string;
+  title?: string;
+  big?: boolean;
   onStart?: () => void;
   onDone: (blob: Blob, filename: string) => void;
   onError: (message: string) => void;
@@ -18,20 +23,27 @@ export function RecordButton(props: {
   }
 
   return (
-    <div className="record-row">
+    <div className={props.big ? "record-row big" : "record-row"}>
       <button
         type="button"
-        className={recording ? "record-btn recording" : "record-btn"}
+        className={recording ? "bell recording" : "bell"}
         onClick={recording ? stop : begin}
         disabled={props.busy}
       >
-        {recording ? "■ Ruko" : "🎙 Bolo"}
+        {recording ? <StopIcon /> : <MicIcon />}
+        {recording ? "Ruko" : "Bolo"}
       </button>
-      <div>
-        <div className="timer">00:{String(seconds).padStart(2, "0")}</div>
-        <div className="status" role="status">
-          {recording ? "Sun raha hoon… bolte raho" : props.status}
+      <div className="record-text">
+        {props.title && <h2>{props.title}</h2>}
+        <div className="record-status" role="status">
+          {props.big && <span className={recording ? "lamp on" : "lamp"} />}
+          {recording ? "Sun raha hoon, bolte raho" : props.status}
         </div>
+        {(recording || props.big) && (
+          <div className="timer">
+            {clock(recording ? seconds : 0)} / {clock(MAX_SECONDS)}
+          </div>
+        )}
       </div>
     </div>
   );

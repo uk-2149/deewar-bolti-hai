@@ -1,107 +1,55 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
 import { AskPanel } from "@/components/ask-panel";
 import { MemoryCard } from "@/components/memory-card";
+import { WallTile } from "@/components/wall-tile";
 import { newId, useHome } from "@/lib/store";
 
 export default function HomePage() {
   const { data, saveError, update, reset } = useHome();
-  const [room, setRoom] = useState("");
-  const [wallNames, setWallNames] = useState<Record<string, string>>({});
+  const [adding, setAdding] = useState<"wall" | "room" | null>(null);
+  const [name, setName] = useState("");
+  const [roomId, setRoomId] = useState("");
 
   if (!data) return <main className="status">Ghar khul raha hai…</main>;
   const missing = data.walls.filter((w) => !w.capturedAt).length;
+  const emptyRooms = data.rooms.filter((r) => !data.walls.some((w) => w.roomId === r.id));
+  const room = data.rooms.find((r) => r.id === roomId) ?? data.rooms[0];
 
-  async function addRoom() {
-    const name = room.trim();
-    if (!name) return;
-    const ok = await update((d) => ({
-      ...d,
-      rooms: [...d.rooms, { id: newId("room"), homeId: d.home.id, name }],
-    }));
-    if (ok) setRoom("");
+  function open(what: "wall" | "room", inRoom = roomId) {
+    setAdding(what);
+    setRoomId(inRoom);
+    setName("");
   }
 
-  async function addWall(roomId: string) {
-    const name = wallNames[roomId]?.trim();
-    if (!name) return;
+  async function add() {
+    const value = name.trim();
+    if (!value) return;
+    if (adding === "room") {
+      const id = newId("room");
+      const ok = await update((d) => ({ ...d, rooms: [...d.rooms, { id, homeId: d.home.id, name: value }] }));
+      if (ok) open("wall", id); // a room is only useful once it has a wall
+      return;
+    }
+    if (!room) return;
     const ok = await update((d) => ({
       ...d,
-      walls: [...d.walls, { id: newId("wall"), roomId, name, widthCm: 360, heightCm: 300, anchors: [] }],
+      walls: [
+        ...d.walls,
+        { id: newId("wall"), roomId: room.id, name: value, widthCm: 360, heightCm: 300, anchors: [] },
+      ],
     }));
-    if (ok) setWallNames((names) => ({ ...names, [roomId]: "" }));
+    if (ok) setAdding(null);
   }
 
   return (
     <main>
-      <h1>Deewar Bolti Hai</h1>
-      <p className="sub">
-        Plaster se pehle deewar ki photo lo, mistri se uski bhasha mein samjhao — ghar hamesha yaad
-        rakhega. Powered by Sarvam AI.
-      </p>
+      <header className="hero">
+        <h1 lang="hi">दीवार बोलती है</h1>
+        <p>Yahan likhna mana hai. Bolna nahi.</p>
+      </header>
       {saveError && <div className="error">{saveError}</div>}
-
-      <section className="card">
-        <p className="prompt">{data.home.name}</p>
-        {missing > 0 && (
-          <p className="missing">⚠ {missing} deewar ki photo baaki hai — plaster se pehle le lo.</p>
-        )}
-        {data.rooms.map((r) => (
-          <div key={r.id} className="room">
-            <h2>{r.name}</h2>
-            {data.walls
-              .filter((w) => w.roomId === r.id)
-              .map((w) => (
-                <Link
-                  key={w.id}
-                  className="wall-link"
-                  href={w.capturedAt ? `/wall/${w.id}` : `/wall/${w.id}/capture`}
-                >
-                  <span>{w.name}</span>
-                  <span className={w.capturedAt ? "done" : "missing"}>
-                    {w.capturedAt ? "Poochho →" : "⚠ Photo baaki"}
-                  </span>
-                </Link>
-              ))}
-            <form
-              className="row"
-              onSubmit={(e) => {
-                e.preventDefault();
-                void addWall(r.id);
-              }}
-            >
-              <input
-                className="grow"
-                aria-label={`${r.name} mein nayi deewar`}
-                placeholder="Nayi deewar"
-                maxLength={120}
-                value={wallNames[r.id] ?? ""}
-                onChange={(e) => setWallNames({ ...wallNames, [r.id]: e.target.value })}
-              />
-              <button className="btn quiet">+ Deewar</button>
-            </form>
-          </div>
-        ))}
-        <form
-          className="row room"
-          onSubmit={(e) => {
-            e.preventDefault();
-            void addRoom();
-          }}
-        >
-          <input
-            className="grow"
-            aria-label="Naya kamra"
-            placeholder="Naya kamra"
-            maxLength={120}
-            value={room}
-            onChange={(e) => setRoom(e.target.value)}
-          />
-          <button className="btn quiet">+ Kamra</button>
-        </form>
-      </section>
 
       <AskPanel
         data={data}
@@ -110,19 +58,101 @@ export default function HomePage() {
         examples={["Main valve kahan hai?", "Paint code kya hai?"]}
       />
 
+      <section>
+        <div className="heading">
+          <h2>{data.home.name}</h2>
+          {missing > 0 && <b>{missing} photo baaki</b>}
+        </div>
+        {missing > 0 && <p className="lead">Eent dikh rahi hai? Plaster se pehle photo le lo.</p>}
+        <div className="tiles">
+          {data.walls.map((w, i) => (
+            <WallTile
+              key={w.id}
+              wall={w}
+              index={i}
+              room={data.rooms.find((r) => r.id === w.roomId)?.name ?? ""}
+            />
+          ))}
+          {emptyRooms.map((r) => (
+            <button key={r.id} type="button" className="wall-tile empty" onClick={() => open("wall", r.id)}>
+              <strong>{r.name}</strong>
+              <b>+ Pehli deewar</b>
+            </button>
+          ))}
+        </div>
+
+        {adding ? (
+          <form
+            className="paper"
+            onSubmit={(e) => {
+              e.preventDefault();
+              void add();
+            }}
+          >
+            {adding === "wall" && (
+              <label className="field">
+                Kaunsa kamra?
+                <select value={room?.id ?? ""} onChange={(e) => setRoomId(e.target.value)}>
+                  {data.rooms.map((r) => (
+                    <option key={r.id} value={r.id}>
+                      {r.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+            <label className="field">
+              {adding === "wall" ? "Deewar ka naam" : "Kamre ka naam"}
+              <input
+                key={adding}
+                autoFocus
+                placeholder={adding === "wall" ? "Jaise “Bed ke peeche wali”" : "Jaise “Kitchen”"}
+                maxLength={120}
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+              />
+            </label>
+            <div className="row fill">
+              <button className="btn" disabled={!name.trim()}>
+                Jodo
+              </button>
+              <button type="button" className="btn quiet" onClick={() => setAdding(null)}>
+                Rehne do
+              </button>
+            </div>
+          </form>
+        ) : (
+          <div className="row fill">
+            {data.rooms.length > 0 && (
+              <button type="button" className="btn dashed" onClick={() => open("wall")}>
+                + Deewar
+              </button>
+            )}
+            <button type="button" className="btn dashed" onClick={() => open("room")}>
+              + Kamra
+            </button>
+          </div>
+        )}
+      </section>
+
       <MemoryCard data={data} update={update} />
 
-      <button
-        type="button"
-        className="link"
-        onClick={() => {
-          if (confirm("Is phone ki saari photo, awaaz aur nishaan mit jayenge. Sample ghar wapas laayein?")) {
-            void reset();
-          }
-        }}
-      >
-        Sab mitao, sample ghar wapas lao
-      </button>
+      <footer className="dado-foot">
+        <p className="small">Powered by Sarvam AI</p>
+        <button
+          type="button"
+          className="link"
+          onClick={() => {
+            if (
+              confirm("Is phone ki saari photo, awaaz aur nishaan mit jayenge. Sample ghar wapas laayein?")
+            ) {
+              void reset();
+            }
+          }}
+        >
+          Sab mitao, sample ghar wapas lao
+        </button>
+      </footer>
     </main>
   );
 }
