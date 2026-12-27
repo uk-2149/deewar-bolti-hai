@@ -285,3 +285,11 @@ form.paper .row { margin: 0; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before { transition: none !important; }
 }
+
+/* Handover QR sticker */
+.qr-card { display: grid; justify-items: center; gap: 10px; text-align: center; padding: 28px 20px; }
+.qr-card img { max-width: 100%; height: auto; border: 3px solid var(--ink); border-radius: 12px; }
+@media print {
+  .back, .row, .lead { display: none; }
+  .qr-card { border: none; box-shadow: none; }
+}

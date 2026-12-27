@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { AskPanel } from "@/components/ask-panel";
 import { MemoryCard } from "@/components/memory-card";
@@ -138,7 +139,7 @@ export default function HomePage() {
       <MemoryCard data={data} update={update} />
 
       <footer className="dado-foot">
-        <p className="small">Powered by Sarvam AI</p>
+        <p className="small">Powered by Sarvam AI · <Link href="/handover">Handover QR sticker</Link></p>
         <button
           type="button"
           className="link"
