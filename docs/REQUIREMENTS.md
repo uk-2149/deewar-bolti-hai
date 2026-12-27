@@ -84,10 +84,11 @@
 
 ### House memory & onboarding
 
-- **FR-14 🔨 Memory entries:** Owner can add memory items (valve/paint/tile/
+- **FR-14 ✅ Memory entries:** Owner can add memory items (valve/paint/tile/
   waterproofing/other) by voice or text during onboarding.
   *Accept:* item appears in home summary and is answerable via FR-13.
-  *(Typed entry works; adding by voice is not built.)*
+  *(One recording can hold several facts; the owner checks them before
+  saving, and the recording is kept with each.)*
 - **FR-15 🔨 Onboarding flow:** Create home → template rooms → suggested
   walls → per-wall capture → memory prompts → verification summary, in
   ~15 minutes, voice-first (see PRODUCT §5).

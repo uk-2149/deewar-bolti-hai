@@ -101,7 +101,7 @@ Zone       { id, wallId, kind: "danger"|"safe", label,
              polygon: {x,y}[] }   // x,y normalised 0–1 over the photo
 MemoryItem { id, homeId,
              kind: "main_valve"|"paint_code"|"tile_batch"|"waterproofing"|"other",
-             label, value, voiceNoteId? }
+             label, value, audioUrl? }   // audioUrl: original recording, if spoken
 ```
 
 Notes:
@@ -190,6 +190,8 @@ No true 3D in v1. Each wall has a **2D frame in centimetres**:
   reply is checked again with Zod.
 - **Tags:** the server drops any `positionHint` that is not word for word in
   the transcript. The owner confirms or edits tags before saving.
+- **House memory:** same rule. A `value` that was not said word for word is
+  replaced by the whole transcript.
 - **Answers are not written by the LLM.** `lib/geometry.ts` compares the
   tapped spot with each path + margin and `lib/ask.ts` fills fixed
   sentences. A TV or shelf counts as a 60 × 40 cm area. Danger beats safe;
@@ -203,6 +205,7 @@ No true 3D in v1. Each wall has a **2D frame in centimetres**:
 |---|---|---|
 | `POST /api/transcribe` | ✅ Built | Audio file → Sarvam STT → transcript JSON |
 | `POST /api/tags` | ✅ Built | Transcript → structured tags (LLM + Zod) |
+| `POST /api/memory` | ✅ Built | Transcript → house-memory facts (LLM + Zod) |
 | `POST /api/ask` | ✅ Built | Question + home data + wallId + tapped spot → verdict, answer, voice note id |
 | `POST /api/speak` | ✅ Built | Answer text → Sarvam TTS audio |
 | Home/room/wall CRUD | ✅ In browser | `lib/store.ts`, no server route; DB later 💭 |
