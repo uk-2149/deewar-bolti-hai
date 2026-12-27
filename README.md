@@ -22,7 +22,7 @@ Deliberately NOT in MVP: true AR alignment of old photo to finished wall. Side-b
 
 ## Run
 
-### App (Next.js + Sarvam STT — Checkpoint 2 slice)
+### App (Next.js + Sarvam)
 ```bash
 npm install
 cp .env.example .env.local   # paste your SARVAM_API_KEY (dashboard.sarvam.ai → Key Management)
@@ -35,6 +35,15 @@ auto language detection, site keyterms like "garam paani"/"switchboard")
 and shows the transcript + detected language. Audio-file upload works as a
 mic fallback. Without `SARVAM_API_KEY` the API returns a clear error — no
 fake transcript.
+
+From the home screen: open a wall → tap a spot → ask "Yahan TV laga sakta
+hoon?". New walls: photo + mistri's voice → mark pipes, wires and empty areas
+→ ask. Everything is saved in this browser only.
+
+**Status (27 Dec 2026):** the full loop works in desktop Chrome with a live
+Sarvam key; not yet tested on a real phone. The sample wall is a drawing and
+its voice is a labelled computer-made placeholder, not a real mistri. Zones
+are guidance with a 10 cm margin, not a guarantee.
 
 Production check: `npm run build && npm start`.
 

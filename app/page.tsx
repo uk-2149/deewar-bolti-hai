@@ -1,199 +1,206 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { useState } from "react";
+import { AskPanel } from "@/components/ask-panel";
+import type { MemoryItem } from "@/lib/home";
+import { newId, useHome } from "@/lib/store";
 
-type Phase = "idle" | "recording" | "transcribing" | "done" | "error";
-
-const MAX_SECONDS = 30; // Sarvam REST STT limit per request
-
-const LANG_NAMES: Record<string, string> = {
-  "hi-IN": "Hindi",
-  "od-IN": "Odia",
-  "en-IN": "English",
-  "bn-IN": "Bengali",
-  "ta-IN": "Tamil",
-  "te-IN": "Telugu",
-  "mr-IN": "Marathi",
+const MEMORY_KINDS: Record<MemoryItem["kind"], string> = {
+  main_valve: "Main valve",
+  paint_code: "Paint code",
+  tile_batch: "Tile batch",
+  waterproofing: "Waterproofing",
+  other: "Kuch aur",
 };
 
-export default function CapturePage() {
-  const [phase, setPhase] = useState<Phase>("idle");
-  const [seconds, setSeconds] = useState(0);
-  const [transcript, setTranscript] = useState("");
-  const [language, setLanguage] = useState<string | null>(null);
-  const [error, setError] = useState("");
-  const [audioUrl, setAudioUrl] = useState<string | null>(null);
-  const [photoUrl, setPhotoUrl] = useState<string | null>(null);
+export default function HomePage() {
+  const { data, saveError, update, reset } = useHome();
+  const [room, setRoom] = useState("");
+  const [wallNames, setWallNames] = useState<Record<string, string>>({});
+  const [memory, setMemory] = useState<{ kind: MemoryItem["kind"]; label: string; value: string }>({
+    kind: "main_valve",
+    label: "",
+    value: "",
+  });
 
-  const recorderRef = useRef<MediaRecorder | null>(null);
-  const chunksRef = useRef<Blob[]>([]);
-  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  if (!data) return <main className="status">Ghar khul raha hai…</main>;
+  const missing = data.walls.filter((w) => !w.capturedAt).length;
 
-  useEffect(() => {
-    return () => {
-      if (timerRef.current) clearInterval(timerRef.current);
-      recorderRef.current?.stream.getTracks().forEach((t) => t.stop());
-    };
-  }, []);
-
-  async function transcribe(blob: Blob, filename: string) {
-    setPhase("transcribing");
-    setError("");
-    const form = new FormData();
-    form.append("file", blob, filename);
-    try {
-      const res = await fetch("/api/transcribe", { method: "POST", body: form });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
-      setTranscript(data.transcript);
-      setLanguage(data.language_code);
-      setPhase("done");
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Kuch gadbad ho gayi. Dobara try karo.");
-      setPhase("error");
-    }
+  async function addRoom() {
+    const name = room.trim();
+    if (!name) return;
+    const ok = await update((d) => ({
+      ...d,
+      rooms: [...d.rooms, { id: newId("room"), homeId: d.home.id, name }],
+    }));
+    if (ok) setRoom("");
   }
 
-  async function startRecording() {
-    setError("");
-    setTranscript("");
-    setLanguage(null);
-    let stream: MediaStream;
-    try {
-      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-    } catch {
-      setError("Mic access nahi mila. Browser mein microphone allow karo, ya neeche se audio file upload karo.");
-      setPhase("error");
-      return;
-    }
-    const mimeType = MediaRecorder.isTypeSupported("audio/webm;codecs=opus")
-      ? "audio/webm;codecs=opus"
-      : "audio/webm";
-    const recorder = new MediaRecorder(stream, { mimeType });
-    chunksRef.current = [];
-    recorder.ondataavailable = (e) => {
-      if (e.data.size > 0) chunksRef.current.push(e.data);
-    };
-    recorder.onstop = () => {
-      stream.getTracks().forEach((t) => t.stop());
-      const blob = new Blob(chunksRef.current, { type: "audio/webm" });
-      setAudioUrl(URL.createObjectURL(blob));
-      void transcribe(blob, "mistri-voice-note.webm");
-    };
-    recorderRef.current = recorder;
-    recorder.start();
-    setSeconds(0);
-    setPhase("recording");
-    timerRef.current = setInterval(() => {
-      setSeconds((s) => {
-        if (s + 1 >= MAX_SECONDS) stopRecording();
-        return s + 1;
-      });
-    }, 1000);
+  async function addWall(roomId: string) {
+    const name = wallNames[roomId]?.trim();
+    if (!name) return;
+    const ok = await update((d) => ({
+      ...d,
+      walls: [...d.walls, { id: newId("wall"), roomId, name, widthCm: 360, heightCm: 300, anchors: [] }],
+    }));
+    if (ok) setWallNames((names) => ({ ...names, [roomId]: "" }));
   }
 
-  function stopRecording() {
-    if (timerRef.current) clearInterval(timerRef.current);
-    if (recorderRef.current?.state === "recording") recorderRef.current.stop();
+  async function addMemory() {
+    const value = memory.value.trim();
+    const label = memory.label.trim() || MEMORY_KINDS[memory.kind];
+    if (!value) return;
+    const ok = await update((d) => ({
+      ...d,
+      memoryItems: [...d.memoryItems, { id: newId("mem"), homeId: d.home.id, kind: memory.kind, label, value }],
+    }));
+    if (ok) setMemory({ ...memory, label: "", value: "" });
   }
-
-  function onAudioUpload(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    setAudioUrl(URL.createObjectURL(file));
-    void transcribe(file, file.name);
-    e.target.value = "";
-  }
-
-  function onPhotoUpload(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    setPhotoUrl(URL.createObjectURL(file));
-    e.target.value = "";
-  }
-
-  const mm = String(Math.floor(seconds / 60)).padStart(2, "0");
-  const ss = String(seconds % 60).padStart(2, "0");
 
   return (
     <main>
       <h1>Deewar Bolti Hai</h1>
       <p className="sub">
-        Plaster se pehle deewar ki photo lo, mistri se uski bhasha mein samjhao —
-        ghar hamesha yaad rakhega. Powered by Sarvam AI.
+        Plaster se pehle deewar ki photo lo, mistri se uski bhasha mein samjhao — ghar hamesha yaad
+        rakhega. Powered by Sarvam AI.
       </p>
+      {saveError && <div className="error">{saveError}</div>}
 
       <section className="card">
-        <div className="wall">
-          {photoUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={photoUrl} alt="Pre-plaster wall" />
-          ) : (
-            <span className="hint">Living Room → TV Wall (plaster se pehle)</span>
-          )}
-        </div>
-        <label className="photo-label">
-          📷 Deewar ki photo lagao
-          <input type="file" accept="image/*" onChange={onPhotoUpload} />
-        </label>
-      </section>
-
-      <section className="card">
-        <p className="prompt">“Bhaiya, batao kya kahan hai.”</p>
-        <p className="prompt-sub">
-          Phone mistri ko do. Woh apni bhasha mein bolega — Hindi, Odia, Hinglish, kuch bhi.
-          Max {MAX_SECONDS} second.
-        </p>
-
-        <div className="record-row">
-          {phase === "recording" ? (
-            <button className="record-btn recording" onClick={stopRecording}>
-              ■ Ruko
-            </button>
-          ) : (
-            <button
-              className="record-btn"
-              onClick={startRecording}
-              disabled={phase === "transcribing"}
+        <p className="prompt">{data.home.name}</p>
+        {missing > 0 && (
+          <p className="missing">⚠ {missing} deewar ki photo baaki hai — plaster se pehle le lo.</p>
+        )}
+        {data.rooms.map((r) => (
+          <div key={r.id} className="room">
+            <h2>{r.name}</h2>
+            {data.walls
+              .filter((w) => w.roomId === r.id)
+              .map((w) => (
+                <Link
+                  key={w.id}
+                  className="wall-link"
+                  href={w.capturedAt ? `/wall/${w.id}` : `/wall/${w.id}/capture`}
+                >
+                  <span>{w.name}</span>
+                  <span className={w.capturedAt ? "done" : "missing"}>
+                    {w.capturedAt ? "Poochho →" : "⚠ Photo baaki"}
+                  </span>
+                </Link>
+              ))}
+            <form
+              className="row"
+              onSubmit={(e) => {
+                e.preventDefault();
+                void addWall(r.id);
+              }}
             >
-              🎙 Bolo
-            </button>
-          )}
-          <div>
-            <div className="timer">
-              {mm}:{ss}
-            </div>
-            <div className="status">
-              {phase === "recording" && "Sun raha hoon… bolte raho"}
-              {phase === "transcribing" && "Sarvam sun ke likh raha hai…"}
-              {phase === "done" && "Ho gaya! Neeche dekho 👇"}
-              {(phase === "idle" || phase === "error") && "Record dabao aur bolo"}
-            </div>
+              <input
+                className="grow"
+                aria-label={`${r.name} mein nayi deewar`}
+                placeholder="Nayi deewar"
+                maxLength={120}
+                value={wallNames[r.id] ?? ""}
+                onChange={(e) => setWallNames({ ...wallNames, [r.id]: e.target.value })}
+              />
+              <button className="btn quiet">+ Deewar</button>
+            </form>
           </div>
-        </div>
-
-        <label className="upload-label">
-          Mic nahi hai? Audio file upload karo
-          <input type="file" accept="audio/*" onChange={onAudioUpload} />
-        </label>
-
-        {audioUrl && <audio controls src={audioUrl} />}
+        ))}
+        <form
+          className="row room"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void addRoom();
+          }}
+        >
+          <input
+            className="grow"
+            aria-label="Naya kamra"
+            placeholder="Naya kamra"
+            maxLength={120}
+            value={room}
+            onChange={(e) => setRoom(e.target.value)}
+          />
+          <button className="btn quiet">+ Kamra</button>
+        </form>
       </section>
 
-      {phase === "error" && error && <div className="error">{error}</div>}
+      <AskPanel
+        data={data}
+        wallId={null}
+        tapCm={null}
+        examples={["Main valve kahan hai?", "Paint code kya hai?"]}
+      />
 
-      {phase === "done" && transcript && (
-        <section className="card">
-          <span className="lang-chip">
-            {language ? `${LANG_NAMES[language] ?? language} (${language})` : "Language auto-detected"}
-          </span>
-          <p className="transcript">“{transcript}”</p>
-          <p className="status">
-            Yeh voice note is deewar ke saath save hoga — saalon baad jab koi poochhega
-            “yahan TV laga sakta hoon?”, mistri ki yahi awaaz jawab degi.
-          </p>
-        </section>
-      )}
+      <section className="card">
+        <p className="prompt">Ghar ki yaaddaasht</p>
+        {data.memoryItems.map((m) => (
+          <div key={m.id} className="item">
+            <span>
+              <strong>{m.label}:</strong> {m.value}
+            </span>
+            <button
+              type="button"
+              className="link"
+              onClick={() => {
+                if (!confirm(`“${m.label}” hata dein?`)) return;
+                void update((d) => ({ ...d, memoryItems: d.memoryItems.filter((x) => x.id !== m.id) }));
+              }}
+            >
+              Hatao
+            </button>
+          </div>
+        ))}
+        <form
+          className="row"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void addMemory();
+          }}
+        >
+          <select
+            aria-label="Kis cheez ke baare mein"
+            value={memory.kind}
+            onChange={(e) => setMemory({ ...memory, kind: e.target.value as MemoryItem["kind"] })}
+          >
+            {Object.entries(MEMORY_KINDS).map(([kind, name]) => (
+              <option key={kind} value={kind}>
+                {name}
+              </option>
+            ))}
+          </select>
+          <input
+            aria-label="Naam"
+            placeholder="Naam (optional)"
+            maxLength={120}
+            value={memory.label}
+            onChange={(e) => setMemory({ ...memory, label: e.target.value })}
+          />
+          <input
+            className="grow"
+            aria-label="Kya yaad rakhna hai"
+            placeholder="Kya yaad rakhna hai?"
+            maxLength={500}
+            value={memory.value}
+            onChange={(e) => setMemory({ ...memory, value: e.target.value })}
+          />
+          <button className="btn quiet">+ Yaad rakho</button>
+        </form>
+      </section>
+
+      <button
+        type="button"
+        className="link"
+        onClick={() => {
+          if (confirm("Is phone ki saari photo, awaaz aur nishaan mit jayenge. Sample ghar wapas laayein?")) {
+            void reset();
+          }
+        }}
+      >
+        Sab mitao, sample ghar wapas lao
+      </button>
     </main>
   );
 }

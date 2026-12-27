@@ -9,6 +9,9 @@
 
 ## 1. Functional requirements
 
+> 27 Dec: ✅ below means built and tested in desktop Chrome at phone size.
+> Section 3's real-phone check is still open for every FR.
+
 ### Capture
 
 - **FR-1 ✅ Wall photo:** User can upload a pre-plaster wall photo and see a
@@ -28,60 +31,64 @@
   through `POST /api/transcribe`; transcript + detected language displayed.
   *Accept:* Hindi/Odia/Hinglish line returns a sensible transcript and
   language chip; missing API key → clear setup error, **no fake
-  transcript**; Sarvam failure → 502 with detail. *(Live test pending API
-  key — 🔨 until verified with a real key.)*
-- **FR-5 📋 Tag extraction:** Transcript → structured tags
+  transcript**; Sarvam failure → 502 with detail. *(Verified live
+  27 Dec with a synthetic Hindi voice; real mistri voice still to test.)*
+- **FR-5 ✅ Tag extraction:** Transcript → structured tags
   `{type: pipe|wire|valve|drain, label, positionHint}` via LLM with strict
   (Zod) schema; owner can confirm/edit before saving.
   *Accept:* sample line yields hot-water pipe tag with hint "switch ke
   upar"; no position is ever invented beyond the mistri's words; schema
   failure degrades to transcript-only, no crash.
-- **FR-6 📋 Anchors:** User can mark anchors (switchboard/door/window/floor
+- **FR-6 🔨 Anchors:** User can mark anchors (switchboard/door/window/floor
   line) on the photo; stored in wall cm.
   *Accept:* switchboard anchor saved with cm coordinates consistent with
-  wall width/height.
+  wall width/height. *(Switchboard, door and window work; no floor-line
+  marker in the UI yet.)*
 
 ### Zones
 
-- **FR-7 📋 Path tracing:** User can trace pipe/wire paths on the wall photo
+- **FR-7 ✅ Path tracing:** User can trace pipe/wire paths on the wall photo
   (tap/draw polyline), labelled, with width/depth notes.
   *Accept:* traced path stored as cm points; renders back over the photo
   in the same place after reload (seeded/local persistence acceptable).
-- **FR-8 📋 Danger/safe zones:** Danger zone = path + 10 cm safety margin,
+- **FR-8 ✅ Danger/safe zones:** Danger zone = path + 10 cm safety margin,
   rendered red; safe areas rendered green.
   *Accept:* sample home shows red zone over hot-water line, green safe zone
   left of switchboard, matching `data/sample-home.json`.
-- **FR-9 📋 Rooms/walls list:** Home → rooms → walls navigation; missed-wall
+- **FR-9 ✅ Rooms/walls list:** Home → rooms → walls navigation; missed-wall
   reminder during onboarding summary.
   *Accept:* seeded home navigable; uncaptured suggested wall is visibly
   flagged.
 
 ### Ask
 
-- **FR-10 📋 Ask by voice/text:** User asks about a wall ("Yahan TV laga
+- **FR-10 ✅ Ask by voice/text:** User asks about a wall ("Yahan TV laga
   sakta hoon?") by voice (STT) or text; app retrieves wall photo, zones,
   paths, transcript.
   *Accept:* seeded TV-wall question returns danger/safe guidance referencing
   the switchboard anchor.
-- **FR-11 📋 Mistri playback:** The original mistri voice note for that wall
+- **FR-11 🔨 Mistri playback:** The original mistri voice note for that wall
   plays in the answer view.
   *Accept:* seeded audio plays; works with network disabled for seeded home.
-- **FR-12 📋 Spoken answer (TTS):** Answer is spoken via Sarvam TTS in the
+  *(Works; the seeded clip is a labelled synthetic placeholder until a real
+  mistri recording replaces it.)*
+- **FR-12 ✅ Spoken answer (TTS):** Answer is spoken via Sarvam TTS in the
   question's language, short and anchor-referenced, without overclaiming
   precision.
   *Accept:* Hindi question → Hindi spoken answer naming the safe side;
   TTS failure still shows text answer + zones.
-- **FR-13 📋 House memory Q&A:** Main valve, paint code, tile batch,
+- **FR-13 ✅ House memory Q&A:** Main valve, paint code, tile batch,
   waterproofing are stored as memory items and answerable ("Main valve
   kahan hai?").
   *Accept:* seeded memory items answer correctly by voice/text.
 
 ### House memory & onboarding
 
-- **FR-14 📋 Memory entries:** Owner can add memory items (valve/paint/tile/
+- **FR-14 🔨 Memory entries:** Owner can add memory items (valve/paint/tile/
   waterproofing/other) by voice or text during onboarding.
   *Accept:* item appears in home summary and is answerable via FR-13.
-- **FR-15 📋 Onboarding flow:** Create home → template rooms → suggested
+  *(Typed entry works; adding by voice is not built.)*
+- **FR-15 🔨 Onboarding flow:** Create home → template rooms → suggested
   walls → per-wall capture → memory prompts → verification summary, in
   ~15 minutes, voice-first (see PRODUCT §5).
   *Accept:* a new home can be onboarded end to end without typing anything
