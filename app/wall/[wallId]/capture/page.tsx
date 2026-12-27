@@ -3,11 +3,14 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState, type ChangeEvent } from "react";
+import { AudioPlayer } from "@/components/audio-player";
+import { CameraIcon, Screws } from "@/components/icons";
 import { RecordButton } from "@/components/record-button";
+import { Steps } from "@/components/steps";
 import { VoiceNoteCard } from "@/components/voice-note";
 import { LANG_NAMES, type Tag, type VoiceNote } from "@/lib/home";
 import { newId, saveMedia, useHome, useMediaUrl } from "@/lib/store";
-import { MAX_SECONDS, transcribeAudio } from "@/lib/voice";
+import { transcribeAudio } from "@/lib/voice";
 
 type Draft = { audio: Blob; url: string; transcript: string; language: string; tags: Tag[] };
 
@@ -43,7 +46,9 @@ export default function CapturePage() {
     return (
       <main>
         <p>Yeh deewar nahi mili.</p>
-        <Link href="/">← Ghar</Link>
+        <Link className="back" href="/">
+          ← Ghar
+        </Link>
       </main>
     );
   }
@@ -59,7 +64,9 @@ export default function CapturePage() {
     if (!file) return;
     if (
       marked &&
-      !confirm("Photo badalne se purane nishaan galat jagah dikh sakte hain. Baad mein dobara check karna. Badlein?")
+      !confirm(
+        "Photo badalne se purane nishaan galat jagah dikh sakte hain. Baad mein dobara check karna. Badlein?",
+      )
     ) {
       return;
     }
@@ -89,13 +96,15 @@ export default function CapturePage() {
         ...d,
         walls: d.walls.map((w) =>
           w.id === wallId
-            ? { ...w, [key]: value, anchors: w.anchors.map((a) => ({ ...a, xCm: a.xCm * kx, yCm: a.yCm * ky })) }
+            ? {
+                ...w,
+                [key]: value,
+                anchors: w.anchors.map((a) => ({ ...a, xCm: a.xCm * kx, yCm: a.yCm * ky })),
+              }
             : w,
         ),
         paths: d.paths.map((p) =>
-          p.wallId === wallId
-            ? { ...p, pointsCm: p.pointsCm.map((q) => ({ x: q.x * kx, y: q.y * ky })) }
-            : p,
+          p.wallId === wallId ? { ...p, pointsCm: p.pointsCm.map((q) => ({ x: q.x * kx, y: q.y * ky })) } : p,
         ),
       };
     });
@@ -161,13 +170,15 @@ export default function CapturePage() {
 
   return (
     <main>
-      <Link href={wall.capturedAt ? `/wall/${wallId}` : "/"}>← Wapas</Link>
+      <Link className="back" href={wall.capturedAt ? `/wall/${wallId}` : "/"}>
+        ← Wapas
+      </Link>
+      <Steps wallId={wallId} done={[Boolean(wall.capturedAt), notes.length > 0, marked]} />
       <h1>{wall.name}</h1>
-      <p className="sub">Plaster se pehle: photo lo, phir mistri se bulwao.</p>
+      <p className="lead">Plaster se pehle: photo lo, phir mistri se bulwao.</p>
       {saveError && <div className="error">{saveError}</div>}
 
-      <section className="card">
-        <p className="prompt">1. Deewar ki photo</p>
+      <section id="photo">
         {photo && photo !== failedPhoto ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img className="photo" src={photo} alt="Pre-plaster wall" onError={() => setFailedPhoto(photo)} />
@@ -176,11 +187,11 @@ export default function CapturePage() {
             <span className="hint">Seedhe saamne se, poori deewar</span>
           </div>
         )}
-        <label className="photo-label">
-          📷 {photo ? "Photo badlo" : "Deewar ki photo lagao"}
+        <label className="btn photo-label">
+          <CameraIcon /> {photo ? "Photo badlo" : "Deewar ki photo lagao"}
           <input type="file" accept="image/*" onChange={onPhoto} />
         </label>
-        <div className="row">
+        <div className="row fields">
           {(["widthCm", "heightCm"] as const).map((key) => (
             <label key={key} className="field">
               {key === "widthCm" ? "Chaudai (cm)" : "Oonchai (cm)"}
@@ -198,25 +209,26 @@ export default function CapturePage() {
             </label>
           ))}
         </div>
-        <p className="status small">Tape se naapo: 10 cm ka margin isi naap se banta hai.</p>
+        <p className="small">Tape se naapo: 10 cm ka margin isi naap se banta hai.</p>
       </section>
 
-      <section className="card">
-        <p className="prompt">2. “Bhaiya, batao kya kahan hai.”</p>
-        <p className="prompt-sub">
-          Phone mistri ko do. Woh apni bhasha mein bolega — Hindi, Odia, Hinglish, kuch bhi. Max{" "}
-          {MAX_SECONDS} second.
-        </p>
-        <RecordButton
-          busy={busy !== ""}
-          status={busy || "Bolo dabao aur batao"}
-          onStart={() => {
-            setError("");
-            setDraft(null);
-          }}
-          onDone={onAudio}
-          onError={setError}
-        />
+      <section className="dado mistri" id="awaaz">
+        <h2 lang="hi">भैया, बताओ क्या कहाँ है</h2>
+        <p className="lead">Hindi, Odia, Hinglish, jo bhasha apni ho</p>
+        <div className="plate">
+          <Screws />
+          <RecordButton
+            big
+            busy={busy !== ""}
+            status={busy || "Bolo dabao aur batao"}
+            onStart={() => {
+              setError("");
+              setDraft(null);
+            }}
+            onDone={onAudio}
+            onError={setError}
+          />
+        </div>
         <label className="upload-label">
           Mic nahi hai? Audio file upload karo
           {/* WhatsApp shares voice notes as .mp4, which browsers treat as video */}
@@ -234,8 +246,8 @@ export default function CapturePage() {
         {error && <div className="error">{error}</div>}
 
         {draft && (
-          <div className="note">
-            <audio controls src={draft.url} />
+          <div className="note paper">
+            <AudioPlayer src={draft.url} label="Recording" />
             {draft.transcript && (
               <>
                 <p className="transcript">“{draft.transcript}”</p>
@@ -262,7 +274,9 @@ export default function CapturePage() {
                   value={tag.label}
                   onChange={(e) => editTag(i, { label: e.target.value })}
                 />
-                <span className="status">{tag.positionHint ? `“${tag.positionHint}”` : "jagah nahi batayi"}</span>
+                <span className="status">
+                  {tag.positionHint ? `“${tag.positionHint}”` : "jagah nahi batayi"}
+                </span>
                 <button
                   type="button"
                   className="link"
@@ -310,11 +324,10 @@ export default function CapturePage() {
             </button>
           </div>
         ))}
+        <Link className="btn sunny" href={`/wall/${wallId}/mark`}>
+          Ab pipe aur wire mark karo →
+        </Link>
       </section>
-
-      <Link className="btn" href={`/wall/${wallId}/mark`}>
-        3. Ab pipe aur wire mark karo →
-      </Link>
     </main>
   );
 }

@@ -88,6 +88,9 @@ or pitch material. Mark status honestly (✅/🔨/📋/💭 as in the docs).
   anchors; `safetyMarginCm` default 10 — never shrink it).
 - **Server routes:** all Sarvam calls server-side under `app/api/`. JSON
   responses; human-readable `error` field; no stack traces/keys in output.
+- **Look:** a painted Indian wall (`app/globals.css`): firozi above, blue
+  below, pink stripe, "Bolo" as a doorbell on a switchboard. Red = danger
+  only, green = marked khali only, yellow = dhyan do only.
 - **UI copy:** Hinglish-friendly, mistri-first ("Bhaiya, batao kya kahan
   hai"). Mistri mode = one big button, one line. Mobile-first, large touch
   targets — the device is a phone on a construction site.

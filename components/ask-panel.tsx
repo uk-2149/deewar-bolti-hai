@@ -2,9 +2,11 @@
 
 import { useEffect, useRef, useState } from "react";
 import { buildAnswer, guessLanguage, readIntent, type Answer } from "@/lib/ask";
-import type { HomeData, Point } from "@/lib/home";
+import type { HomeData, Point, VoiceNote } from "@/lib/home";
 import { useMediaUrl } from "@/lib/store";
 import { transcribeAudio } from "@/lib/voice";
+import { AudioPlayer } from "./audio-player";
+import { Screws } from "./icons";
 import { RecordButton } from "./record-button";
 import { VoiceNoteCard } from "./voice-note";
 
@@ -12,10 +14,10 @@ import { VoiceNoteCard } from "./voice-note";
 const SILENCE = "data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQIAAAAAAA==";
 
 const VERDICT: Record<Answer["verdict"], string> = {
-  danger: "⛔ Drill mat karo",
-  safe: "✅ Khali mark hai",
-  unknown: "⚠ Pakka nahi",
-  info: "Ghar ko yaad hai",
+  danger: "ड्रिल मत करो",
+  safe: "खाली मार्क है",
+  unknown: "पक्का नहीं",
+  info: "घर को याद है",
 };
 
 export function AskPanel(props: {
@@ -23,6 +25,8 @@ export function AskPanel(props: {
   wallId: string | null;
   tapCm: Point | null;
   examples: string[];
+  /** This wall's recordings, listed under the answer. */
+  notes?: VoiceNote[];
   onAnswer?: () => void;
 }) {
   const { data, wallId, tapCm } = props;
@@ -36,6 +40,7 @@ export function AskPanel(props: {
   const [playing, setPlaying] = useState(false);
   const mutedRef = useRef(false); // user pressed "Chup"
   const playerRef = useRef<HTMLAudioElement | null>(null);
+  const answerRef = useRef<HTMLDivElement | null>(null);
   const runRef = useRef(0); // ignores results of a question that was replaced
 
   const note = data.voiceNotes.find((n) => n.id === answer?.noteId);
@@ -58,6 +63,13 @@ export function AskPanel(props: {
     },
     [speechUrl],
   );
+
+  // The bell stays at the bottom of a wall page, so bring the answer into view.
+  useEffect(() => {
+    if (!answer) return;
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    answerRef.current?.scrollIntoView({ block: "nearest", behavior: still ? "auto" : "smooth" });
+  }, [answer]);
 
   function begin() {
     runRef.current++;
@@ -107,7 +119,12 @@ export function AskPanel(props: {
       result = await res.json();
     } catch {
       // No server: the same engine answers here, in Hindi or English.
-      result = buildAnswer(data, readIntent(question, data).intent, { question, languageCode, wallId, tapCm });
+      result = buildAnswer(data, readIntent(question, data).intent, {
+        question,
+        languageCode,
+        wallId,
+        tapCm,
+      });
     }
     if (!current()) return;
     setAnswer(result);
@@ -156,18 +173,20 @@ export function AskPanel(props: {
     void ask(question.trim(), guessLanguage(question));
   }
 
-  return (
-    <section className="card">
-      <p className="prompt">Ghar se poochho</p>
-      <RecordButton
-        busy={busy !== ""}
-        status={busy || "Bolo dabao aur sawaal poochho"}
-        onStart={begin}
-        onDone={onVoice}
-        onError={setError}
-      />
+  const bell = (
+    <RecordButton
+      title="Ghar se poochho"
+      busy={busy !== ""}
+      status={busy || (wallId ? "Photo pe tap karo, phir ghanti dabao" : "Ghanti dabao, sawaal poochho")}
+      onStart={begin}
+      onDone={onVoice}
+      onError={setError}
+    />
+  );
+  const typing = (
+    <>
       <form
-        className="row"
+        className="row nowrap"
         onSubmit={(e) => {
           e.preventDefault();
           askTyped(text);
@@ -178,37 +197,65 @@ export function AskPanel(props: {
           value={text}
           maxLength={500}
           onChange={(e) => setText(e.target.value)}
-          placeholder="Ya yahan likho…"
+          placeholder="Ya yahan likho"
           aria-label="Sawaal"
         />
         <button className="btn" disabled={busy !== "" || !text.trim()}>
           Poochho
         </button>
       </form>
-      <div className="row">
+      <div className="row chips">
         {props.examples.map((q) => (
           <button key={q} type="button" className="chip" disabled={busy !== ""} onClick={() => askTyped(q)}>
             {q}
           </button>
         ))}
       </div>
-
       {error && <div className="error">{error}</div>}
-      {asked && <p className="status">Sawaal: “{asked}”</p>}
+    </>
+  );
+  const otherNotes = props.notes?.filter((n) => !answer || n.id !== note?.id) ?? [];
+
+  return (
+    <>
+      {wallId ? (
+        <section className="ask-typed" aria-label="Likh ke poochho">
+          {typing}
+        </section>
+      ) : (
+        <section className="plate">
+          <Screws />
+          {bell}
+          {typing}
+        </section>
+      )}
+
+      {asked && <p className="asked">{asked}</p>}
       {answer && (
-        <div className={`answer ${answer.verdict}`} aria-live="polite">
-          <strong>{VERDICT[answer.verdict]}</strong>
+        <div ref={answerRef} className={`answer ${answer.verdict}`} aria-live="polite">
+          <Screws />
+          <strong lang="hi">{VERDICT[answer.verdict]}</strong>
           <p>{answer.text}</p>
           {playing && (
             <button type="button" className="btn quiet" onClick={hush}>
-              ■ Awaaz band karo
+              Awaaz band karo
             </button>
           )}
-          {speechUrl && <audio controls src={speechUrl} />}
-          {notice && <p className="status">{notice}</p>}
+          {speechUrl && !playing && <AudioPlayer src={speechUrl} label="Jawab" />}
+          {notice && <p className="notice">{notice}</p>}
         </div>
       )}
       {answer && note && <VoiceNoteCard note={note} />}
-    </section>
+
+      {otherNotes.length > 0 && (
+        <section>
+          <h2>Mistri ne kya bola tha</h2>
+          {otherNotes.map((n) => (
+            <VoiceNoteCard key={n.id} note={n} />
+          ))}
+        </section>
+      )}
+      {wallId && <div className="dado ask-bar">{bell}</div>}
+    </>
   );
 }

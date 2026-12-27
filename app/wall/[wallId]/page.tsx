@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState } from "react";
 import { AskPanel } from "@/components/ask-panel";
-import { VoiceNoteCard } from "@/components/voice-note";
 import { WallView } from "@/components/wall-view";
 import type { Point } from "@/lib/home";
 import { useHome } from "@/lib/store";
@@ -21,7 +20,7 @@ export default function WallPage() {
     return (
       <main>
         <p>Yeh deewar nahi mili.</p>
-        <Link href="/">← Ghar</Link>
+        <Link className="back" href="/">← Ghar</Link>
       </main>
     );
   }
@@ -30,23 +29,25 @@ export default function WallPage() {
 
   return (
     <main>
-      <Link href="/">← Ghar</Link>
-      <h1>{wall.name}</h1>
-      <p className="sub">{room?.name}</p>
+      <Link className="back" href="/">← Ghar</Link>
+      <header className="title">
+        <h1>{wall.name}</h1>
+        <p>{room?.name}</p>
+      </header>
       {saveError && <div className="error">{saveError}</div>}
 
-      <section className="card">
+      <section>
         <WallView wall={wall} data={data} showZones={showZones} tapCm={tapCm} onTap={setTapCm} />
-        <p className="status">
+        <p className="lead">
           {tapCm
             ? "Jagah chun li. Ab poochho: “Yahan TV laga sakta hoon?”"
             : "Jahan drill karna hai, photo pe wahan tap karo."}
         </p>
-        <p className="status small">
+        <p className="small">
           Lal = pipe/wire + kam se kam 10 cm margin. Hara = khali mark kiya hua. Baaki jagah ka pata
           nahi. Yeh andaaza hai, guarantee nahi.
         </p>
-        <div className="row">
+        <div className="row fill">
           <button type="button" className="btn quiet" onClick={() => setShowZones(!showZones)}>
             {showZones ? "Zones chhupao" : "Zones dikhao"}
           </button>
@@ -69,17 +70,9 @@ export default function WallPage() {
         wallId={wall.id}
         tapCm={tapCm}
         examples={["Yahan TV laga sakta hoon?", "Pipe kahan hai?"]}
+        notes={notes}
         onAnswer={() => setShowZones(true)}
       />
-
-      {notes.length > 0 && (
-        <section className="card">
-          <p className="prompt">Mistri ne kya bola tha</p>
-          {notes.map((n) => (
-            <VoiceNoteCard key={n.id} note={n} />
-          ))}
-        </section>
-      )}
     </main>
   );
 }

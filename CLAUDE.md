@@ -95,6 +95,9 @@ fallback polish → TTS tuning. Never cut capture → zones → ask → playback
   dashboard, no CV pipe detection (PRODUCT §8). Build to REQUIREMENTS FRs.
 - **Data shapes:** follow `data/sample-home.json` / TECHNICAL §4; wall-cm
   coordinates; `safetyMarginCm` default 10, never shrink it.
+- **Look:** a painted Indian wall (`app/globals.css`): firozi above, blue
+  below, pink stripe, "Bolo" as a doorbell on a switchboard. Red = danger
+  only, green = marked khali only, yellow = dhyan do only.
 - **UI:** Hinglish copy, mistri-first, mobile-first, one-big-button mistri
   mode. Audio is the truth, transcript is the index — keep both.
 - **Don't** make the repo public, change collaborators, or deploy without

@@ -2,6 +2,7 @@
 
 import { LANG_NAMES, type VoiceNote } from "@/lib/home";
 import { useMediaUrl } from "@/lib/store";
+import { AudioPlayer } from "./audio-player";
 
 const ROLE: Record<VoiceNote["speakerRole"], string> = {
   electrician: "Electrician",
@@ -14,11 +15,11 @@ const ROLE: Record<VoiceNote["speakerRole"], string> = {
 export function VoiceNoteCard({ note }: { note: VoiceNote }) {
   const url = useMediaUrl(note.audioUrl);
   return (
-    <div className="note">
+    <div className="note paper">
       <strong>
         {note.audioIsSynthetic ? "Sample awaaz (computer ki, asli mistri nahi)" : `${ROLE[note.speakerRole]} ki asli awaaz`}
       </strong>
-      {url ? <audio controls preload="metadata" src={url} /> : <p className="status">Audio nahi hai.</p>}
+      {url ? <AudioPlayer src={url} label="Mistri ki awaaz" /> : <p className="status">Audio nahi hai.</p>}
       <p className="transcript">“{note.transcript}”</p>
       <span className="lang-chip">{LANG_NAMES[note.language] ?? note.language}</span>
     </div>
