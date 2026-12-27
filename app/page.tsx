@@ -3,12 +3,13 @@
 import Link from "next/link";
 import { useState } from "react";
 import { AskPanel } from "@/components/ask-panel";
+import { ImportNotice } from "@/components/import-notice";
 import { MemoryCard } from "@/components/memory-card";
 import { WallTile } from "@/components/wall-tile";
 import { newId, useHome } from "@/lib/store";
 
 export default function HomePage() {
-  const { data, saveError, update, reset } = useHome();
+  const { data, saveError, update, reset, importState, acceptImport, dismissImport } = useHome();
   const [adding, setAdding] = useState<"wall" | "room" | null>(null);
   const [name, setName] = useState("");
   const [roomId, setRoomId] = useState("");
@@ -51,6 +52,13 @@ export default function HomePage() {
         <p>Yahan likhna mana hai. Bolna nahi.</p>
       </header>
       {saveError && <div className="error">{saveError}</div>}
+      <ImportNotice
+        pending={importState.pending}
+        adopted={importState.adopted}
+        error={importState.error}
+        onAccept={() => void acceptImport()}
+        onDismiss={dismissImport}
+      />
 
       <AskPanel
         data={data}

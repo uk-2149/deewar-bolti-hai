@@ -41,9 +41,17 @@ hoon?". New walls: photo + mistri's voice → mark pipes, wires and empty areas
 → ask. Everything is saved in this browser only.
 
 **Status (27 Dec 2026):** the full loop works in desktop Chrome with a live
-Sarvam key; not yet tested on a real phone. The sample wall is a drawing and
-its voice is a labelled computer-made placeholder, not a real mistri. Zones
-are guidance with a 10 cm margin, not a guarantee.
+Sarvam key; not yet tested on a real phone. The sample wall is a real
+pre-plaster brick wall (CC0, credited in `public/sample/CREDITS.md`); its voice
+is still a labelled computer-made placeholder, not a real mistri. Zones are
+guidance with a 10 cm margin, not a guarantee.
+
+**Handover QR (27 Dec 2026):** the sticker's link carries the whole house in
+the URL fragment (`/#ghar=v1.…`), so a phone that has never seen this house
+scans it and opens the same rooms, walls, zones, paths and transcripts — no
+account, no server, no upload. Photos and recordings made on the owner's phone
+stay on that phone. A house too big for one QR is refused with a clear message
+rather than a link that opens nothing.
 
 Production check: `npm run build && npm start`.
 

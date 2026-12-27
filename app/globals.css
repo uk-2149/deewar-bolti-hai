@@ -286,6 +286,12 @@ form.paper .row { margin: 0; }
   *, *::before { transition: none !important; }
 }
 
+/* ---------- a house that arrived in a handover link ---------- */
+.import-note { display: grid; gap: 8px; }
+.import-note b { font-size: 18px; line-height: 1.3; }
+.import-note .row { margin-top: 4px; }
+.import-note .link { justify-self: start; }
+
 /* Handover QR sticker */
 .qr-card { display: grid; justify-items: center; gap: 10px; text-align: center; padding: 28px 20px; }
 .qr-card img { max-width: 100%; height: auto; border: 3px solid var(--ink); border-radius: 12px; }

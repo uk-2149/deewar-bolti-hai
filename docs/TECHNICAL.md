@@ -115,7 +115,19 @@ Notes:
   There is no global 3D model of the house.
 - Sample: `data/sample-home.json` — one living-room TV wall (360×300 cm,
   switchboard anchor at x=216, y=120), hot-water pipe path, danger/safe
-  zones, plumber voice note, main-valve/paint/tile memory items.
+  zones, plumber voice note, main-valve/paint/tile memory items. Its photo is
+  `public/sample/tv-wall-pre-plaster.jpg`, a real CC0 brick wall cropped to
+  the wall's 6:5 aspect so zones and paths line up (credit:
+  `public/sample/CREDITS.md`).
+- **Handover link (FR-16, no backend):** `lib/share.ts` packs the whole
+  `HomeData` into the URL fragment — `/#ghar=v1.<base64url(tuple JSON)>`. The
+  fragment never reaches the server, so nothing is stored or logged. On load
+  `lib/store.ts` decodes it, validates it with `HomeDataSchema`, and either
+  saves it (phone has no house yet) or asks before replacing the phone's own
+  house. Malformed links and houses over `MAX_SHARE_BYTES` (2400, well inside
+  a version-40 QR's 2953) fail with a plain message. `idb:` media references
+  cannot travel and are dropped, so imported walls show the "photo baaki"
+  state instead of a broken image.
 
 ## 5. Wall coordinate system (the "3D map" answer)
 
@@ -236,6 +248,11 @@ accounts may have Indus credits; verify credits landed before demo day.
   30 s audio cap enforced client-side and re-checked server-side 📋.
 - **Safety claims:** UI copy must present zones as guidance with margin,
   not guarantees (see BUSINESS §6).
+- **Handover link:** the payload sits in the URL fragment, so it is never sent
+  to the deployment or its logs. It does contain the house's layout, wall
+  sizes, zones and transcripts, so the printed sticker and the link are as
+  sensitive as the house itself. A link never replaces a house already on a
+  phone without the owner tapping through.
 
 ## 10. Testing
 
@@ -248,6 +265,13 @@ accounts may have Indus credits; verify credits landed before demo day.
   boundary, mic-denied path.
 - 📋 Manual device test on a real phone browser (MediaRecorder support,
   especially iOS Safari — audio-upload fallback must work there).
+- ✅ 27 Dec, production build driven at 390×844 in Chrome (Playwright):
+  sample wall photo loads (990×825, no fallback drawing); the handover QR
+  decodes to exactly the sticker link; a fresh browser profile opens that link
+  and shows the house that was added in another profile; a malformed
+  `#ghar=` link shows the error and leaves the local house alone; a house too
+  big for a QR is refused. Not yet tested: a scan from paper with a real
+  phone camera.
 - Rule for agents: **run `npm run build` (and `typecheck`) before every
   commit**; report failures honestly, never claim untested behaviour works.
 
