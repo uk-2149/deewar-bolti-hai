@@ -76,11 +76,17 @@ export async function POST(req: NextRequest) {
       method: "POST",
       headers: { "api-subscription-key": apiKey },
       body: sarvamForm,
+      signal: AbortSignal.timeout(20_000), // a stalled call must not leave the user waiting
     });
-  } catch {
+  } catch (e) {
+    const slow = e instanceof Error && e.name === "TimeoutError";
     return NextResponse.json(
-      { error: "Sarvam API tak pahunch nahi paaye — network check karo aur dobara try karo." },
-      { status: 502 },
+      {
+        error: slow
+          ? "Sarvam ne time pe jawab nahi diya. Dobara try karo."
+          : "Sarvam API tak pahunch nahi paaye — network check karo aur dobara try karo.",
+      },
+      { status: slow ? 504 : 502 },
     );
   }
 

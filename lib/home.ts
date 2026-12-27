@@ -62,12 +62,18 @@ const VoiceNoteSchema = z.object({
   audioIsSynthetic: z.boolean().optional(),
 });
 
-const MemoryItemSchema = z.object({
-  id: z.string(),
-  homeId: z.string(),
+/** One remembered fact, as taken from speech or typed by the owner. */
+export const MemoryFactSchema = z.object({
   kind: z.enum(["main_valve", "paint_code", "tile_batch", "waterproofing", "other"]),
   label: z.string().max(120),
   value: z.string().max(500),
+});
+
+const MemoryItemSchema = MemoryFactSchema.extend({
+  id: z.string(),
+  homeId: z.string(),
+  /** Original recording, when the entry was spoken. */
+  audioUrl: z.string().optional(),
 });
 
 export const HomeDataSchema = z.object({
@@ -87,6 +93,7 @@ export type Wall = z.infer<typeof WallSchema>;
 export type WallPath = z.infer<typeof PathSchema>;
 export type Zone = z.infer<typeof ZoneSchema>;
 export type VoiceNote = z.infer<typeof VoiceNoteSchema>;
+export type MemoryFact = z.infer<typeof MemoryFactSchema>;
 export type MemoryItem = z.infer<typeof MemoryItemSchema>;
 export type HomeData = z.infer<typeof HomeDataSchema>;
 

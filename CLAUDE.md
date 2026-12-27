@@ -49,15 +49,16 @@ npm run typecheck
 
 **✅ Built** (branch `feat/zones-and-ask`; tested with a live Sarvam key in
 desktop Chrome at phone size, using a synthetic voice)
-- `app/page.tsx` home: rooms/walls, "photo baaki" flag, house memory, ask.
+- `app/page.tsx` home: rooms/walls, "photo baaki" flag, house memory (typed or
+  spoken), ask.
 - `app/wall/[wallId]/capture`: photo, wall size in cm, recording or upload →
   STT → tags the owner confirms → saved. `…/mark`: anchors, pipe/wire paths,
   safe areas. `…/` : zones, tap a spot, ask, mistri audio, spoken answer.
 - `lib/geometry.ts` decides danger/safe/unknown. `lib/ask.ts` writes the
   answer. **The LLM never decides a verdict**; it only reads unusual
   questions and translates. Unmarked wall = "unknown", never "safe".
-- Routes: `/api/transcribe` (`saaras:v4`), `/api/tags` and `/api/ask`
-  (`sarvam-105b`), `/api/speak` (`bulbul:v4-flash`). Details: TECHNICAL §6.
+- Routes: `/api/transcribe` (`saaras:v4`), `/api/tags`, `/api/memory` and
+  `/api/ask` (`sarvam-105b`), `/api/speak` (`bulbul:v4-flash`). Details: TECHNICAL §6.
 - `lib/store.ts`: data, photos and audio stay in this browser (IndexedDB).
 - With the APIs unreachable, asking still works (text + mistri audio, in
   Hindi/English); only the spoken answer is missing.

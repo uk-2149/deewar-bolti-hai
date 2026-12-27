@@ -3,26 +3,13 @@
 import Link from "next/link";
 import { useState } from "react";
 import { AskPanel } from "@/components/ask-panel";
-import type { MemoryItem } from "@/lib/home";
+import { MemoryCard } from "@/components/memory-card";
 import { newId, useHome } from "@/lib/store";
-
-const MEMORY_KINDS: Record<MemoryItem["kind"], string> = {
-  main_valve: "Main valve",
-  paint_code: "Paint code",
-  tile_batch: "Tile batch",
-  waterproofing: "Waterproofing",
-  other: "Kuch aur",
-};
 
 export default function HomePage() {
   const { data, saveError, update, reset } = useHome();
   const [room, setRoom] = useState("");
   const [wallNames, setWallNames] = useState<Record<string, string>>({});
-  const [memory, setMemory] = useState<{ kind: MemoryItem["kind"]; label: string; value: string }>({
-    kind: "main_valve",
-    label: "",
-    value: "",
-  });
 
   if (!data) return <main className="status">Ghar khul raha hai…</main>;
   const missing = data.walls.filter((w) => !w.capturedAt).length;
@@ -45,17 +32,6 @@ export default function HomePage() {
       walls: [...d.walls, { id: newId("wall"), roomId, name, widthCm: 360, heightCm: 300, anchors: [] }],
     }));
     if (ok) setWallNames((names) => ({ ...names, [roomId]: "" }));
-  }
-
-  async function addMemory() {
-    const value = memory.value.trim();
-    const label = memory.label.trim() || MEMORY_KINDS[memory.kind];
-    if (!value) return;
-    const ok = await update((d) => ({
-      ...d,
-      memoryItems: [...d.memoryItems, { id: newId("mem"), homeId: d.home.id, kind: memory.kind, label, value }],
-    }));
-    if (ok) setMemory({ ...memory, label: "", value: "" });
   }
 
   return (
@@ -134,61 +110,7 @@ export default function HomePage() {
         examples={["Main valve kahan hai?", "Paint code kya hai?"]}
       />
 
-      <section className="card">
-        <p className="prompt">Ghar ki yaaddaasht</p>
-        {data.memoryItems.map((m) => (
-          <div key={m.id} className="item">
-            <span>
-              <strong>{m.label}:</strong> {m.value}
-            </span>
-            <button
-              type="button"
-              className="link"
-              onClick={() => {
-                if (!confirm(`“${m.label}” hata dein?`)) return;
-                void update((d) => ({ ...d, memoryItems: d.memoryItems.filter((x) => x.id !== m.id) }));
-              }}
-            >
-              Hatao
-            </button>
-          </div>
-        ))}
-        <form
-          className="row"
-          onSubmit={(e) => {
-            e.preventDefault();
-            void addMemory();
-          }}
-        >
-          <select
-            aria-label="Kis cheez ke baare mein"
-            value={memory.kind}
-            onChange={(e) => setMemory({ ...memory, kind: e.target.value as MemoryItem["kind"] })}
-          >
-            {Object.entries(MEMORY_KINDS).map(([kind, name]) => (
-              <option key={kind} value={kind}>
-                {name}
-              </option>
-            ))}
-          </select>
-          <input
-            aria-label="Naam"
-            placeholder="Naam (optional)"
-            maxLength={120}
-            value={memory.label}
-            onChange={(e) => setMemory({ ...memory, label: e.target.value })}
-          />
-          <input
-            className="grow"
-            aria-label="Kya yaad rakhna hai"
-            placeholder="Kya yaad rakhna hai?"
-            maxLength={500}
-            value={memory.value}
-            onChange={(e) => setMemory({ ...memory, value: e.target.value })}
-          />
-          <button className="btn quiet">+ Yaad rakho</button>
-        </form>
-      </section>
+      <MemoryCard data={data} update={update} />
 
       <button
         type="button"
