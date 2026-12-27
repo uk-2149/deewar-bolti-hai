@@ -31,17 +31,24 @@
       "homeId": "home-1",
       "id": "room-1",
       "name": "Living room"
+    },
+    {
+      "homeId": "home-1",
+      "id": "room-2",
+      "name": "Bathroom"
     }
   ],
   "voiceNotes": [
     {
       "id": "note-1",
-      "language": "hi",
+      "audioUrl": "/sample/note-1-synthetic.mp3",
+      "audioIsSynthetic": true,
+      "language": "hi-IN",
       "speakerRole": "plumber",
       "tags": [
         {
           "label": "hot-water line",
-          "positionHint": "switch ke upar / right side",
+          "positionHint": "switch ke upar",
           "type": "pipe"
         }
       ],
@@ -54,7 +61,7 @@
       "capturedAt": "2026-12-26",
       "id": "wall-1",
       "name": "TV wall",
-      "photoUrl": "sample/tv-wall-pre-plaster.jpg",
+      "photoUrl": "/sample/tv-wall-pre-plaster.jpg",
       "roomId": "room-1",
       "widthCm": 360,
       "heightCm": 300,
@@ -70,6 +77,14 @@
           "yCm": 0
         }
       ]
+    },
+    {
+      "id": "wall-2",
+      "name": "Shower wall",
+      "roomId": "room-2",
+      "widthCm": 240,
+      "heightCm": 300,
+      "anchors": []
     }
   ],
   "zones": [
@@ -88,11 +103,11 @@
         },
         {
           "x": 0.68,
-          "y": 0.86
+          "y": 0.91
         },
         {
           "x": 0.52,
-          "y": 0.86
+          "y": 0.91
         }
       ],
       "wallId": "wall-1"

@@ -36,8 +36,8 @@ is never cut.** Cut order and day plan: `docs/REQUIREMENTS.md` §4–5.
 ## Stack & commands
 
 - Next.js 15 (App Router) + React 19 + TypeScript 5 + Tailwind CSS 4.
-- Sarvam AI: STT `saaras:v4` ✅ integrated; TTS/LLM 📋 planned.
-- No DB yet: seeded JSON + local state for the hackathon.
+- Zod for schemas. Sarvam STT, LLM and TTS ✅ integrated.
+- No DB: seeded JSON + IndexedDB in the browser.
 
 ```bash
 npm install
@@ -48,21 +48,32 @@ npm run typecheck            # tsc --noEmit
 npm start                    # production server
 ```
 
-## Current state (26 Dec 2026)
+## Current state (27 Dec 2026)
 
-- ✅ Capture screen `app/page.tsx`: wall photo upload/preview, MediaRecorder
-  voice note (webm/opus, 30 s cap, timer), audio-upload fallback, transcript
-  + detected-language display, Hinglish error states.
-- ✅ `POST /api/transcribe` (`app/api/transcribe/route.ts`): forwards audio
-  to `https://api.sarvam.ai/speech-to-text`, header `api-subscription-key`,
-  model `saaras:v4` (fallback `saaras:v3`), mode `transcribe`, auto language
-  detection, site keyterms. Clear errors; no fake transcripts.
-- ✅ `prototype.html`: static simulated demo. ✅ Docs + sample data.
-- 🔨 Live Sarvam transcription not yet verified — needs the real API key in
-  `.env.local`. **Checkpoint 2 due 26 Dec 23:59 IST:** Sarvam product working
-  + 15 s recording on the Tally form.
-- 📋 Next: zones/anchors/paths (27 Dec), ask flow + TTS + mistri playback
-  (28 Dec), demo video + submit (29 Dec). See REQUIREMENTS §5.
+**✅ Built** (branch `feat/zones-and-ask`; tested with a live Sarvam key in
+desktop Chrome at phone size, using a synthetic voice)
+- `app/page.tsx` home: rooms/walls, "photo baaki" flag, house memory, ask.
+- `app/wall/[wallId]/capture`: photo, wall size in cm, recording or upload →
+  STT → tags the owner confirms → saved. `…/mark`: anchors, pipe/wire paths,
+  safe areas. `…/` : zones, tap a spot, ask, mistri audio, spoken answer.
+- `lib/geometry.ts` decides danger/safe/unknown. `lib/ask.ts` writes the
+  answer. **The LLM never decides a verdict**; it only reads unusual
+  questions and translates. Unmarked wall = "unknown", never "safe".
+- Routes: `/api/transcribe` (`saaras:v4`), `/api/tags` and `/api/ask`
+  (`sarvam-105b`), `/api/speak` (`bulbul:v4-flash`). Details: TECHNICAL §6.
+- `lib/store.ts`: data, photos and audio stay in this browser (IndexedDB).
+- With the APIs unreachable, asking still works (text + mistri audio, in
+  Hindi/English); only the spoken answer is missing.
+
+**🔨 Not yet verified**
+- Real phone (iOS Safari especially), real mistri voice, site noise. Mic
+  needs HTTPS on a phone. Odia answers need an Odia speaker's check.
+- The seed has **no real photo** (a drawing shows instead) and its audio is
+  a **synthetic placeholder**, labelled so in the UI. Replace both before
+  the demo; never present that clip as a real mistri.
+
+**📋 Next:** confirm Checkpoint 2 was submitted; real photo + mistri audio;
+phone test; demo video + submit (29 Dec).
 
 Do not claim planned features are built — in code comments, README, commits,
 or pitch material. Mark status honestly (✅/🔨/📋/💭 as in the docs).
@@ -70,7 +81,7 @@ or pitch material. Mark status honestly (✅/🔨/📋/💭 as in the docs).
 ## Conventions
 
 - **TypeScript strictness:** no `any` escapes without a comment; validate
-  external/LLM JSON with a schema (Zod planned) before use.
+  external/LLM JSON with a Zod schema before use.
 - **Data shapes:** follow `data/sample-home.json` / TECHNICAL §4 exactly
   (Home/Room/Wall/VoiceNote/Path/Zone/MemoryItem; wall-cm coordinates;
   anchors; `safetyMarginCm` default 10 — never shrink it).
@@ -96,7 +107,7 @@ or pitch material. Mark status honestly (✅/🔨/📋/💭 as in the docs).
 - Run `npm run build` (and `typecheck`) before every commit; report
   failures plainly with the actual error.
 - Verify Sarvam model names/params against docs.sarvam.ai at build time
-  (STT details already verified in TECHNICAL §6.1; TTS/LLM not yet).
+  (verified 27 Dec 2026, see TECHNICAL §6).
 - Keep scope to REQUIREMENTS; when time slips, follow the cut order.
 - Update docs when behaviour changes; keep AGENTS.md/CLAUDE.md in sync.
 

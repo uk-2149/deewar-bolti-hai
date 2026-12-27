@@ -56,6 +56,14 @@ export async function POST(req: NextRequest) {
     );
   }
 
+  // 30 s of speech is well under this; don't forward anything bigger.
+  if (file.size > 10 * 1024 * 1024) {
+    return NextResponse.json(
+      { error: "Audio file bahut badi hai. 30 second ka voice note upload karo." },
+      { status: 413 },
+    );
+  }
+
   const sarvamForm = new FormData();
   sarvamForm.append("file", file, file.name || "voice-note.webm");
   sarvamForm.append("model", MODEL);
@@ -79,6 +87,15 @@ export async function POST(req: NextRequest) {
   const data: unknown = await res.json().catch(() => null);
 
   if (!res.ok) {
+    if (res.status === 400 && /invalid (audio file|file type)|check the audio format|determine audio duration/i.test(JSON.stringify(data))) {
+      return NextResponse.json(
+        {
+          error:
+            "Yeh audio file khul nahi rahi. MP3 ya WAV file upload karo, ya Bolo dabake seedha record karo.",
+        },
+        { status: 415 },
+      );
+    }
     const detail =
       data && typeof data === "object" && "error" in data
         ? JSON.stringify((data as { error: unknown }).error)

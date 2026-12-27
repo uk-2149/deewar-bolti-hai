@@ -34,8 +34,8 @@ The loop **capture → zones → ask → mistri playback** is never cut.
 ## Stack & commands
 
 Next.js 15 (App Router) + React 19 + TypeScript 5 + Tailwind CSS 4.
-Sarvam STT (`saaras:v4`) integrated; TTS/LLM planned. No DB yet — seeded
-JSON + local state.
+Zod for schemas. Sarvam STT, LLM and TTS integrated. No DB: seeded JSON +
+IndexedDB in the browser.
 
 ```bash
 npm install
@@ -45,45 +45,35 @@ npm run build                # must pass before every commit
 npm run typecheck
 ```
 
-## Current state (26 Dec 2026) — built vs planned, honestly
+## Current state (27 Dec 2026) — built vs planned, honestly
 
-**✅ Built**
-- `app/page.tsx` capture screen: wall photo upload/preview; MediaRecorder
-  voice note (webm/opus, 30 s cap = Sarvam REST limit, timer, playback);
-  audio-upload fallback; mic-denied Hinglish error; transcript card with
-  detected-language chip.
-- `app/api/transcribe/route.ts`: `POST /api/transcribe` → Sarvam
-  `POST https://api.sarvam.ai/speech-to-text`, header
-  `api-subscription-key: $SARVAM_API_KEY` (not Bearer, no `/v1`), model
-  `saaras:v4` (fallback `saaras:v3`), mode `transcribe`, language
-  auto-detect, site keyterms ("garam paani", "switchboard", …). Returns
-  `{transcript, language_code, language_probability, model}`; missing key
-  → 500 setup error, Sarvam failure → 502. **No fake transcripts.**
-- Scaffold pushed to private repo; Abhishek invited as collaborator.
-- `prototype.html` static simulated demo; docs + `data/sample-home.json`.
+**✅ Built** (branch `feat/zones-and-ask`; tested with a live Sarvam key in
+desktop Chrome at phone size, using a synthetic voice)
+- `app/page.tsx` home: rooms/walls, "photo baaki" flag, house memory, ask.
+- `app/wall/[wallId]/capture`: photo, wall size in cm, recording or upload →
+  STT → tags the owner confirms → saved. `…/mark`: anchors, pipe/wire paths,
+  safe areas. `…/` : zones, tap a spot, ask, mistri audio, spoken answer.
+- `lib/geometry.ts` decides danger/safe/unknown. `lib/ask.ts` writes the
+  answer. **The LLM never decides a verdict**; it only reads unusual
+  questions and translates. Unmarked wall = "unknown", never "safe".
+- Routes: `/api/transcribe` (`saaras:v4`), `/api/tags` and `/api/ask`
+  (`sarvam-105b`), `/api/speak` (`bulbul:v4-flash`). Details: TECHNICAL §6.
+- `lib/store.ts`: data, photos and audio stay in this browser (IndexedDB).
+- With the APIs unreachable, asking still works (text + mistri audio, in
+  Hindi/English); only the spoken answer is missing.
 
 **🔨 Not yet verified**
-- Live Sarvam transcription (needs real key in `.env.local`; check Indus
-  credits landed). In-browser mic on a real phone (esp. iOS Safari —
-  upload fallback must cover it).
-
-**📋 Planned** — zones, ask flow, TTS, tags, persistence. See next tasks.
+- Real phone (iOS Safari especially), real mistri voice, site noise. Mic
+  needs HTTPS on a phone. Odia answers need an Odia speaker's check.
+- The seed has **no real photo** (a drawing shows instead) and its audio is
+  a **synthetic placeholder**, labelled so in the UI. Replace both before
+  the demo; never present that clip as a real mistri.
 
 ## Next tasks, in priority order
 
-1. **Checkpoint 2 — tonight 26 Dec 23:59 IST.** Live STT working + 15-second
-   recording (wall photo → mistri line → transcript appears) submitted on
-   the Tally form. Form answers must match what the video shows. If the key
-   or credits block this, say so plainly and early.
-2. **27 Dec — zones.** Anchors + path tracing on the photo (FR-6–8),
-   danger zone = path + 10 cm margin, rooms/walls list (FR-9),
-   house-memory entries (FR-14), tag extraction with Zod schema (FR-5) if
-   time. Render seeded zones matching `data/sample-home.json`.
-3. **28 Dec — ask flow.** Voice/text question → photo + zones + mistri
-   playback + Sarvam TTS spoken answer in the question's language
-   (FR-10–13). Seed realistic home; verify seeded demo works offline.
-   Check Bulbul TTS model/params on docs.sarvam.ai before coding — don't
-   guess parameter names.
+1. **Confirm Checkpoint 2** (was due 26 Dec 23:59 IST) was submitted.
+2. **Real seed content:** own top-floor photo and a real mistri recording.
+3. **Phone test** over HTTPS, then fix what breaks. Deploying needs Utkal's OK.
 4. **29 Dec — ship.** 90-second demo video, README polish (built vs planned
    accurate), final `npm run build`, submit early. Buffer, not build day.
 

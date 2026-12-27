@@ -5,9 +5,9 @@
 > centimetres with anchors and a safety margin.
 
 Status key: **✅ Built** · **🔨 In progress** · **📋 Planned** · **💭 Roadmap**.
-Current state (26 Dec 2026): capture page + `POST /api/transcribe` ✅ built
-and build-verified; live Sarvam call not yet tested (needs API key in
-`.env.local`). Everything else below marked 📋 is design, not code.
+Current state (27 Dec 2026): capture → zones → ask → mistri playback is ✅
+built, with live STT, LLM and TTS calls tested. Not yet tested on a real
+phone. Anything below marked 📋 is design, not code.
 
 ---
 
@@ -19,9 +19,9 @@ and build-verified; live Sarvam call not yet tested (needs API key in
 | Language | TypeScript 5 | `npm run typecheck` = `tsc --noEmit` |
 | Styling | Tailwind CSS 4 (`@tailwindcss/postcss`) + `app/globals.css` | Dark theme; Hinglish UI copy |
 | Voice STT | Sarvam Saaras (`saaras:v4`, fallback `saaras:v3`) | ✅ Integrated, see §6 |
-| Voice TTS | Sarvam Bulbul | 📋 Planned for ask flow (28 Dec) |
-| LLM | Sarvam LLM (tag extraction, answer generation) | 📋 Planned; strict JSON schema, see §6.3 |
-| Data (hackathon) | Seeded JSON (`data/sample-home.json`) + in-memory/local state | 📋 Wiring planned; no DB yet |
+| Voice TTS | Sarvam Bulbul (`bulbul:v4-flash`) | ✅ Integrated, see §6.2 |
+| LLM | Sarvam `sarvam-105b` (tags, unusual questions, translation) | ✅ Integrated; strict JSON schema, see §6.3 |
+| Data (hackathon) | Seeded JSON (`data/sample-home.json`) + IndexedDB in the browser (`lib/store.ts`) | ✅ One device only; no DB yet |
 | Data (post-hackathon) | Postgres + Prisma; object storage for photos/audio | 💭 Roadmap |
 | Hosting | Vercel (planned) | 📋 Not deployed yet |
 | Repo | Private GitHub `uk-2149/deewar-bolti-hai`; Abhishek collaborator | ✅ |
@@ -37,15 +37,15 @@ Commands: `npm install`, `npm run dev` (localhost:3000), `npm run build`,
 │   • wall photo upload/preview                                            │
 │   • MediaRecorder voice note (webm/opus, 30s cap) / audio upload fallback│
 │   • transcript + detected-language display                               │
-│  Zone annotation UI 📋        Ask UI 📋                                   │
+│  Zone annotation UI ✅        Ask UI ✅                                   │
 └───────────────┬──────────────────────────────────────────────────────────┘
                 │ multipart/form-data (audio file)
 ┌───────────────▼──────────── Next.js server ─────────────────────────────┐
 │  POST /api/transcribe ✅ ──► Sarvam STT (api.sarvam.ai/speech-to-text)    │
-│  POST /api/tags       📋 ──► Sarvam LLM (transcript → structured tags)    │
-│  POST /api/ask        📋 ──► retrieve wall/zones/transcript → LLM answer  │
-│  POST /api/speak      📋 ──► Sarvam TTS (answer → audio)                  │
-│  Home/room/wall data  📋 ──► seeded JSON now, Postgres+Prisma later 💭    │
+│  POST /api/tags       ✅ ──► Sarvam LLM (transcript → structured tags)    │
+│  POST /api/ask        ✅ ──► geometry → answer; LLM reads/translates only │
+│  POST /api/speak      ✅ ──► Sarvam TTS (answer → audio)                  │
+│  Home/room/wall data  ✅ ──► browser IndexedDB, Postgres+Prisma later 💭  │
 └──────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -175,37 +175,37 @@ No true 3D in v1. Each wall has a **2D frame in centimetres**:
   audio-file upload fallback, mic-denied error in Hinglish, transcript card
   with language chip (hi-IN Hindi, od-IN Odia, en-IN English, …).
 
-### 6.2 Text-to-speech 📋 Planned (28 Dec)
+### 6.2 Text-to-speech ✅ Built
 
-- Sarvam Bulbul TTS via a server route (`POST /api/speak`): answer text +
-  target language (language of the question) → audio played in the ask UI.
-- Answers are dynamic, so nothing is pre-generated — except the mistri's
-  original audio, which is cached/seeded for the demo.
-- Verify current Bulbul model name/params against docs.sarvam.ai at build
-  time; do not guess parameter names.
+- `POST https://api.sarvam.ai/text-to-speech`, JSON body: `text` (≤2,500
+  characters), `language_code`, `model: "bulbul:v4-flash"`,
+  `output_audio_codec: "mp3"`. Reply: `audios[0]`, base64. Default speaker.
+- Set `model` explicitly; the API falls back to `bulbul:v3` without it.
+- If TTS fails, the written answer, zones and mistri audio still show.
 
-### 6.3 LLM: tag extraction + answering 📋 Planned
+### 6.3 LLM and answers ✅ Built
 
-- **Tag extraction:** transcript → strict JSON schema (Zod) of
-  `{type, label, positionHint}`. Hard rule: **never invent positions not
-  stated in the transcript** — `positionHint` only from the mistri's words.
-  Owner confirms/edits suggested tags before saving.
-- **Answering:** question + wall context (zones, paths, anchors, transcript,
-  memory items) → short spoken-style answer in the question's language.
-  The answer must reference anchors the user can see ("switch ke right
-  side…") and must not overclaim precision ("lagbhag", safety margin).
-- Validate LLM output against schema; on failure, fall back to showing the
-  transcript + zones without a generated answer.
+- `POST https://api.sarvam.ai/v1/chat/completions`, `sarvam-105b`,
+  `reasoning_effort: null`, `response_format` = strict `json_schema`; every
+  reply is checked again with Zod.
+- **Tags:** the server drops any `positionHint` that is not word for word in
+  the transcript. The owner confirms or edits tags before saving.
+- **Answers are not written by the LLM.** `lib/geometry.ts` compares the
+  tapped spot with each path + margin and `lib/ask.ts` fills fixed
+  sentences. A TV or shelf counts as a 60 × 40 cm area. Danger beats safe;
+  unmarked wall is "unknown".
+- The LLM reads questions the keywords miss, and translates the finished
+  answer for languages other than Hindi and English.
 
 ## 7. API routes
 
 | Route | Status | Purpose |
 |---|---|---|
 | `POST /api/transcribe` | ✅ Built | Audio file → Sarvam STT → transcript JSON |
-| `POST /api/tags` | 📋 Planned | Transcript → structured tags (LLM + Zod) |
-| `POST /api/ask` | 📋 Planned | Voice/text question + wallId → answer + zones to highlight |
-| `POST /api/speak` | 📋 Planned | Answer text → Sarvam TTS audio |
-| Home/room/wall CRUD | 📋 Planned | Seeded JSON for hackathon; DB later 💭 |
+| `POST /api/tags` | ✅ Built | Transcript → structured tags (LLM + Zod) |
+| `POST /api/ask` | ✅ Built | Question + home data + wallId + tapped spot → verdict, answer, voice note id |
+| `POST /api/speak` | ✅ Built | Answer text → Sarvam TTS audio |
+| Home/room/wall CRUD | ✅ In browser | `lib/store.ts`, no server route; DB later 💭 |
 
 All routes: server-side only secrets, JSON errors with human-readable
 `error` field, no stack traces or keys in responses.
@@ -238,9 +238,11 @@ accounts may have Indus credits; verify credits landed before demo day.
 
 - ✅ `npm run build` passes (Next 15, type-checked); production smoke test:
   page 200, `POST /api/transcribe` without key returns the missing-key error.
-- 📋 Live STT test with real key: Hindi + Odia + Hinglish mistri lines,
-  site noise, 30 s boundary, mic-denied path.
-- 📋 Ask-flow test on seeded home with network disabled (demo resilience).
+- ✅ 27 Dec, live key, desktop Chrome at phone size, synthetic Hindi voice:
+  record → transcript → tags → mark → reload → ask; MP4 recording path; ask
+  flow with all API routes blocked. Tags also checked on Odia and Hinglish text.
+- 📋 Still to test: real mistri voices, Odia speech, site noise, 30 s
+  boundary, mic-denied path.
 - 📋 Manual device test on a real phone browser (MediaRecorder support,
   especially iOS Safari — audio-upload fallback must work there).
 - Rule for agents: **run `npm run build` (and `typecheck`) before every
