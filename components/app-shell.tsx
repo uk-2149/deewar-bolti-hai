@@ -35,9 +35,6 @@ export function TopBar({ session }: { session: Session }) {
   const { t } = useLang();
   return (
     <nav className="topbar">
-      <Link href="/app" className="brand" lang="hi">
-        {t("दीवार बोलती है")}
-      </Link>
       <span className="row" style={{ margin: 0 }}>
         <span className="small">{session.demo ? t("Demo mode") : `@${session.username}`}</span>
         <button

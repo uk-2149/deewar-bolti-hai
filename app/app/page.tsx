@@ -76,7 +76,7 @@ function Dashboard({ username, demo }: { username: string; demo: boolean }) {
                 href={`/app/home/${h.home.id}`}
                 onClick={() => setActiveHome(h.home.id)}
               >
-                <div className="bricks" />
+                {(() => { const ph = h.walls.find((w) => w.photoUrl && !w.photoUrl.startsWith("/sample/"))?.photoUrl; return ph ? <img className="wall-thumb" src={ph} alt="" /> : <div className="bricks" />; })()}
                 <span className="wall-tile-text">
                   <span className="small">
                     {h.home.isDemo ? t("Demo ghar") : t("Mera ghar")} ·{" "}

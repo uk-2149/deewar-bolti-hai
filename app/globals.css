@@ -29,10 +29,17 @@ body {
   margin: 0;
   font-family: var(--font-text), var(--font-devanagari), var(--font-odia), system-ui, sans-serif;
   font-size: 16px; line-height: 1.5;
-  background: var(--wall); color: var(--ink);
+  color: var(--ink);
+  /* Subtle limewash/plaster texture over the firozi wall — CSS only, no image. */
+  background:
+    radial-gradient(ellipse 600px 300px at 15% 0%, rgba(255,255,255,.35), transparent 60%),
+    radial-gradient(ellipse 500px 260px at 90% 30%, rgba(23,64,139,.08), transparent 60%),
+    repeating-linear-gradient(0deg, rgba(255,255,255,.05) 0 2px, transparent 2px 5px),
+    repeating-linear-gradient(90deg, rgba(30,35,64,.03) 0 1px, transparent 1px 4px),
+    var(--wall);
 }
 main {
-  max-width: 760px; min-height: 100dvh; margin: 0 auto; padding: 0 20px;
+  max-width: 880px; min-height: 100dvh; margin: 0 auto; padding: 0 20px;
   display: flex; flex-direction: column; gap: 24px;
 }
 main.status { padding-top: 32px; }
@@ -296,8 +303,8 @@ form.paper .row { margin: 0; }
 
 /* ---------- app shell: landing, auth, dashboard, hierarchy ---------- */
 .topbar {
-  display: flex; justify-content: space-between; align-items: center; gap: 12px;
-  padding: 16px 0 0;
+  display: flex; justify-content: flex-end; align-items: center; gap: 12px;
+  padding: 8px 0 0;
 }
 .topbar .brand {
   font-family: var(--sign); font-size: 24px; color: var(--blue);
@@ -314,7 +321,7 @@ form.paper .row { margin: 0; }
 
 /* ---------- global navbar + language switcher ---------- */
 .global-nav {
-  max-width: 760px; margin: 0 auto; padding: 12px 20px 0;
+  max-width: 880px; margin: 0 auto; padding: 12px 20px 0;
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px;
 }
 .global-nav .brand {
@@ -331,3 +338,12 @@ form.paper .row { margin: 0; }
 }
 .lang-switch button.on { background: var(--blue); color: #fff; }
 @media print { .global-nav { display: none; } }
+
+/* Landing annotated-wall illustration + card thumbnails */
+.landing-wall { position: relative; margin: 20px 0 0; }
+.landing-wall img { display: block; width: 100%; border-radius: 12px; border: 3px solid var(--plate); box-shadow: 0 4px 0 #7fb9b6; }
+.landing-zone { position: absolute; padding: 3px 10px; border-radius: 4px; font-size: 14px; font-weight: 600; color: #fff; }
+.landing-zone.safe { left: 4%; top: 38%; background: var(--safe); }
+.landing-zone.danger { right: 4%; top: 22%; background: var(--danger); }
+.landing-wall figcaption { margin-top: 8px; color: var(--muted); }
+.wall-thumb { display: block; width: 100%; aspect-ratio: 168 / 116; object-fit: cover; }

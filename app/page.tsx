@@ -54,6 +54,13 @@ export default function LandingPage() {
             "Ghar banta hai, plaster chadhta hai, aur pipe-wire ki yaad mistri ke saath chali jaati hai. Deewar Bolti Hai ghar ko yaad rakhna sikha deti hai.",
           )}
         </p>
+        <figure className="landing-wall">
+          {/* Generated illustration, labelled as such — not a real capture. */}
+          <img src="/sample/landing-wall-illustration.svg" alt={t("Plaster se pehle wali deewar — illustration")} />
+          <span className="landing-zone safe">{t("Khali — yahan safe hai")}</span>
+          <span className="landing-zone danger">{t("Garam paani — drill mat karo")}</span>
+          <figcaption className="small">{t("Illustration hai — asli photo aapke ghar ki hogi, plaster se pehle wali.")}</figcaption>
+        </figure>
         <div className="row fill">
           <button type="button" className="btn sunny" onClick={demo}>
             {t("Demo ghar dekho — bina account →")}

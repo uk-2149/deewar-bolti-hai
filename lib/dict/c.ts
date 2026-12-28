@@ -6,6 +6,10 @@
 export const dictC: Record<string, { en: string; hi: string }> = {
   // Navigation (aria label)
   "Main navigation": { en: "Main navigation", hi: "मुख्य नेविगेशन" },
+  "Plaster se pehle wali deewar — illustration": { en: "A wall before plaster — illustration", hi: "प्लास्टर से पहले की दीवार — चित्रण" },
+  "Garam paani — drill mat karo": { en: "Hot water — do not drill", hi: "गर्म पानी — ड्रिल मत करो" },
+  "Khali — yahan safe hai": { en: "Empty — safe here", hi: "खाली — यहाँ सुरक्षित है" },
+  "Illustration hai — asli photo aapke ghar ki hogi, plaster se pehle wali.": { en: "This is an illustration — your real photo will be of your own wall, taken before plaster.", hi: "यह चित्रण है — असली फ़ोटो आपके घर की होगी, प्लास्टर से पहले ली हुई।" },
 
   // Ask panel — verdict headings
   "Drill mat karo": { en: "Do not drill", hi: "ड्रिल मत करो" },

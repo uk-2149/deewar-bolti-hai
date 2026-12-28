@@ -95,7 +95,7 @@ function Home({
             const pending = walls.filter((w) => !w.capturedAt).length;
             return (
               <Link key={r.id} className="wall-tile" href={`/app/home/${homeId}/room/${r.id}`}>
-                <div className="bricks" />
+                {(() => { const ph = walls.find((w) => w.photoUrl && !w.photoUrl.startsWith("/sample/"))?.photoUrl; return ph ? <img className="wall-thumb" src={ph} alt="" /> : <div className="bricks" />; })()}
                 <span className="wall-tile-text">
                   <span className="small">
                     {t(walls.length === 1 ? "{count} deewar" : "{count} deewarein", {

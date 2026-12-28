@@ -20,7 +20,10 @@ export function WallTile({ wall, room, index }: { wall: Wall; room: string; inde
       className={done ? "wall-tile" : "wall-tile missing"}
       href={done ? `/wall/${wall.id}` : `/wall/${wall.id}/capture`}
     >
-      {done ? (
+      {done && wall.photoUrl && !wall.photoUrl.startsWith("/sample/") ? (
+        // Real captured photo thumbnail; seeded sample has no real photo yet.
+        <img className="wall-thumb" src={wall.photoUrl} alt="" />
+      ) : done ? (
         <svg viewBox="0 0 168 116" aria-hidden>
           <rect width="168" height="116" fill={upper} />
           <rect y="80" width="168" height="36" fill={lower} />
