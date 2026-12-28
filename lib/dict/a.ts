@@ -451,4 +451,62 @@ export const dictA: Record<string, { en: string; hi: string }> = {
     en: "At handover, the builder puts this sticker in every home's switchboard — the new owner scans it, and the wall itself says where to drill and where not to.",
     hi: "बिल्डर हैंडओवर पर यह स्टिकर हर घर के स्विचबोर्ड में लगाए — नया मालिक स्कैन करे, दीवार ख़ुद बता देगी कहाँ ड्रिल करना है और कहाँ नहीं।",
   },
+
+  // Landing story chapters
+  "Ek deewar ki kahani": {
+    en: "The story of one wall",
+    hi: "एक दीवार की कहानी",
+  },
+  "Photo pe pipe/wire ka rasta trace karo — lal khatra, hara khali, 10 cm safety margin hamesha.": {
+    en: "Trace the pipe/wire paths on the photo — red is danger, green is clear, always with a 10 cm safety margin.",
+    hi: "फ़ोटो पर पाइप/वायर का रास्ता ट्रेस करो — लाल ख़तरा, हरा ख़ाली, हमेशा 10 cm सेफ़्टी मार्जिन।",
+  },
+  "Switchboard ke right se garam paani ki pipe seedha upar jaati hai. Left side khali hai, wahan TV lag sakta hai.": {
+    en: "The hot-water pipe runs straight up from the right of the switchboard. The left side is clear, a TV can go there.",
+    hi: "स्विचबोर्ड के दाएँ से गर्म पानी की पाइप सीधे ऊपर जाती है। बायाँ हिस्सा ख़ाली है, वहाँ TV लग सकता है।",
+  },
+  "Mistri deewar samjha raha hai, phone mein uski awaaz save ho rahi hai": {
+    en: "The mistri explaining the wall, his voice being saved on the phone",
+    hi: "मिस्त्री दीवार समझा रहा है, फ़ोन में उसकी आवाज़ सेव हो रही है",
+  },
+  "3. Saalon baad, bas poochho": {
+    en: "3. Years later, just ask",
+    hi: "3. सालों बाद, बस पूछो",
+  },
+  "Plaster ke baad deewar safed hai, par yaad andar hai. Phone deewar ki taraf karo aur bolke poochho — purani photo, mistri ki awaaz aur jawab, sab wapas.": {
+    en: "After plaster the wall looks blank, but the memory is inside. Point the phone at the wall and ask out loud — the old photo, the mistri's voice and the answer all come back.",
+    hi: "प्लास्टर के बाद दीवार सफ़ेद है, पर याद अंदर है। फ़ोन दीवार की तरफ़ करो और बोलकर पूछो — पुरानी फ़ोटो, मिस्त्री की आवाज़ और जवाब, सब वापस।",
+  },
+  "Yahan TV laga sakta hoon?": {
+    en: "Can I mount a TV here?",
+    hi: "यहाँ TV लगा सकता हूँ?",
+  },
+  "Ruk jao — yahan pipe hai": {
+    en: "Stop — there is a pipe here",
+    hi: "रुक जाओ — यहाँ पाइप है",
+  },
+  "Safe hai — yahan drill karo": {
+    en: "It's safe — drill here",
+    hi: "सुरक्षित है — यहाँ ड्रिल करो",
+  },
+  "Malik phone deewar ki taraf karke poochh raha hai": {
+    en: "The owner pointing his phone at the wall and asking",
+    hi: "मालिक फ़ोन दीवार की तरफ़ करके पूछ रहा है",
+  },
+  "4. Ghar hamesha yaad rakhta hai": {
+    en: "4. The house remembers, always",
+    hi: "4. घर हमेशा याद रखता है",
+  },
+  "Handover pe switchboard ke andar QR sticker. Naya malik scan kare — main valve, paint code, tile batch, har deewar ki kahani, sab uske phone mein.": {
+    en: "At handover, a QR sticker inside the switchboard. The new owner scans it — main valve, paint code, tile batch, every wall's story, all on his phone.",
+    hi: "हैंडओवर पर स्विचबोर्ड के अंदर QR स्टिकर। नया मालिक स्कैन करे — मेन वाल्व, पेंट कोड, टाइल बैच, हर दीवार की कहानी, सब उसके फ़ोन में।",
+  },
+  "Switchboard ke andar lage QR sticker ko scan karte hue haath": {
+    en: "A hand scanning the QR sticker inside the switchboard",
+    hi: "स्विचबोर्ड के अंदर लगे QR स्टिकर को स्कैन करता हुआ हाथ",
+  },
+  "Upar ki photos sample hain — asli photos aapke ghar ki hongi, aapke mistri ki awaaz ke saath.": {
+    en: "The photos above are samples — the real ones will be of your home, with your mistri's voice.",
+    hi: "ऊपर की फ़ोटो सैंपल हैं — असली फ़ोटो आपके घर की होंगी, आपके मिस्त्री की आवाज़ के साथ।",
+  },
 };

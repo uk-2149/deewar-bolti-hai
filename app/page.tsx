@@ -7,38 +7,12 @@ import { useSession } from "@/components/app-shell";
 import { enterDemo } from "@/lib/auth";
 import { useLang } from "@/lib/i18n";
 import { SAMPLE_WALL_PHOTO } from "@/lib/sample-wall-photo";
+import { STORY_ASK_PHOTO, STORY_MISTRI_PHOTO, STORY_QR_PHOTO } from "@/lib/story-photos";
 
 export default function LandingPage() {
   const router = useRouter();
   const session = useSession();
   const { t } = useLang();
-
-  const steps = [
-    {
-      title: t("1. Photo lo, plaster se pehle"),
-      body: t(
-        "Eent wali deewar ki photo — pipe, wire, sab dikh raha hai. Ek minute ka kaam, saalon ki yaad.",
-      ),
-    },
-    {
-      title: t("2. Mistri bole, deewar sune"),
-      body: t(
-        "“Bhaiya, batao kya kahan hai.” Plumber/electrician apni bhasha mein bolta hai — Hindi, Odia, Hinglish. Sarvam sun ke likh deta hai, awaaz bhi save rehti hai.",
-      ),
-    },
-    {
-      title: t("3. Nishaan lagao"),
-      body: t(
-        "Photo pe pipe/wire ka rasta trace karo. Lal = khatra, hara = khali. 10 cm ka safety margin hamesha.",
-      ),
-    },
-    {
-      title: t("4. Saalon baad, bas poochho"),
-      body: t(
-        "“Yahan TV laga sakta hoon?” Deewar purani photo dikhati hai, mistri ki awaaz sunati hai, aur bolke jawab deti hai — safe hai ya ruk jao.",
-      ),
-    },
-  ];
 
   function demo() {
     enterDemo();
@@ -55,13 +29,6 @@ export default function LandingPage() {
             "Ghar banta hai, plaster chadhta hai, aur pipe-wire ki yaad mistri ke saath chali jaati hai. Deewar Bolti Hai ghar ko yaad rakhna sikha deti hai.",
           )}
         </p>
-        <figure className="landing-wall">
-          {/* AI-generated realistic sample photo, labelled as sample — not a real capture. */}
-          <img src={SAMPLE_WALL_PHOTO} alt={t("Plaster se pehle wali sample deewar")} />
-          <span className="landing-zone safe">{t("Khali — yahan safe hai")}</span>
-          <span className="landing-zone danger">{t("Garam paani — drill mat karo")}</span>
-          <figcaption className="small">{t("Sample deewar photo hai — asli photo aapke ghar ki hogi, plaster se pehle wali.")}</figcaption>
-        </figure>
         <div className="row fill">
           <button type="button" className="btn sunny" onClick={demo}>
             {t("Demo ghar dekho — bina account →")}
@@ -83,6 +50,91 @@ export default function LandingPage() {
         )}
       </header>
 
+      <section className="story" aria-label={t("Ek deewar ki kahani")}>
+        <h2>{t("Ek deewar ki kahani")}</h2>
+
+        <article className="story-chapter">
+          <figure className="story-photo landing-wall">
+            {/* AI-generated realistic sample photo, labelled as sample — not a real capture. */}
+            <img src={SAMPLE_WALL_PHOTO} alt={t("Plaster se pehle wali sample deewar")} />
+            <span className="landing-zone safe">{t("Khali — yahan safe hai")}</span>
+            <span className="landing-zone danger">{t("Garam paani — drill mat karo")}</span>
+          </figure>
+          <div className="story-text">
+            <span className="story-num" aria-hidden="true">1</span>
+            <h3>{t("1. Photo lo, plaster se pehle")}</h3>
+            <p>
+              {t(
+                "Eent wali deewar ki photo — pipe, wire, sab dikh raha hai. Ek minute ka kaam, saalon ki yaad.",
+              )}
+            </p>
+            <p className="small">
+              {t("Photo pe pipe/wire ka rasta trace karo — lal khatra, hara khali, 10 cm safety margin hamesha.")}
+            </p>
+            <p className="small story-caption">
+              {t("Sample deewar photo hai — asli photo aapke ghar ki hogi, plaster se pehle wali.")}
+            </p>
+          </div>
+        </article>
+
+        <article className="story-chapter flip">
+          <figure className="story-photo">
+            <img src={STORY_MISTRI_PHOTO} alt={t("Mistri deewar samjha raha hai, phone mein uski awaaz save ho rahi hai")} />
+            <blockquote className="story-bubble mistri-bubble">
+              “{t("Switchboard ke right se garam paani ki pipe seedha upar jaati hai. Left side khali hai, wahan TV lag sakta hai.")}”
+            </blockquote>
+          </figure>
+          <div className="story-text">
+            <span className="story-num" aria-hidden="true">2</span>
+            <h3>{t("2. Mistri bole, deewar sune")}</h3>
+            <p>
+              {t(
+                "“Bhaiya, batao kya kahan hai.” Plumber/electrician apni bhasha mein bolta hai — Hindi, Odia, Hinglish. Sarvam sun ke likh deta hai, awaaz bhi save rehti hai.",
+              )}
+            </p>
+          </div>
+        </article>
+
+        <article className="story-chapter">
+          <figure className="story-photo">
+            <img src={STORY_ASK_PHOTO} alt={t("Malik phone deewar ki taraf karke poochh raha hai")} />
+            <blockquote className="story-bubble ask-bubble">“{t("Yahan TV laga sakta hoon?")}”</blockquote>
+          </figure>
+          <div className="story-text">
+            <span className="story-num" aria-hidden="true">3</span>
+            <h3>{t("3. Saalon baad, bas poochho")}</h3>
+            <p>
+              {t(
+                "Plaster ke baad deewar safed hai, par yaad andar hai. Phone deewar ki taraf karo aur bolke poochho — purani photo, mistri ki awaaz aur jawab, sab wapas.",
+              )}
+            </p>
+            <p className="story-chips">
+              <span className="story-chip danger">{t("Ruk jao — yahan pipe hai")}</span>
+              <span className="story-chip safe">{t("Safe hai — yahan drill karo")}</span>
+            </p>
+          </div>
+        </article>
+
+        <article className="story-chapter flip">
+          <figure className="story-photo">
+            <img src={STORY_QR_PHOTO} alt={t("Switchboard ke andar lage QR sticker ko scan karte hue haath")} />
+          </figure>
+          <div className="story-text">
+            <span className="story-num" aria-hidden="true">4</span>
+            <h3>{t("4. Ghar hamesha yaad rakhta hai")}</h3>
+            <p>
+              {t(
+                "Handover pe switchboard ke andar QR sticker. Naya malik scan kare — main valve, paint code, tile batch, har deewar ki kahani, sab uske phone mein.",
+              )}
+            </p>
+          </div>
+        </article>
+
+        <p className="small story-caption">
+          {t("Upar ki photos sample hain — asli photos aapke ghar ki hongi, aapke mistri ki awaaz ke saath.")}
+        </p>
+      </section>
+
       <section className="plate">
         <Screws />
         <h2>{t("Problem seedha hai")}</h2>
@@ -95,18 +147,6 @@ export default function LandingPage() {
           <strong>{t("Yahan likhna mana hai. Bolna nahi.")}</strong>{" "}
           {t("Mistri type nahi karega — bolega. Isliye ye app awaaz se chalta hai.")}
         </p>
-      </section>
-
-      <section>
-        <h2>{t("Kaise kaam karta hai")}</h2>
-        <div className="tiles steps-grid">
-          {steps.map((s) => (
-            <article key={s.title} className="paper step-card">
-              <strong>{s.title}</strong>
-              <p className="small">{s.body}</p>
-            </article>
-          ))}
-        </div>
       </section>
 
       <section className="dado">

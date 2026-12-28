@@ -545,3 +545,47 @@ input::placeholder { color:#3d4460; font-weight:500; opacity:1; }
 .home-page .walls-mini-room { color:#333b5c; font-weight:500; }
 .pill.warn { color:#5c3f00; }
 .pill.ok { color:#064e2b; }
+
+/* ---------- landing story chapters ---------- */
+.story { display: grid; gap: 28px; }
+.story > h2 { font-size: clamp(30px, 6vw, 40px); text-shadow: 2px 2px 0 var(--plate), 4px 4px 0 var(--pink); }
+.story-chapter {
+  display: grid; gap: 16px; align-items: center;
+  background: var(--plate); border: 1px solid var(--plate-edge);
+  border-radius: 20px; padding: 18px;
+  box-shadow: 0 10px 28px rgba(30,35,64,.14);
+}
+.story-photo { position: relative; margin: 0; }
+.story-photo img {
+  display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover;
+  border-radius: 14px; border: 3px solid var(--plate);
+  box-shadow: 0 4px 0 #7fb9b6;
+}
+.story-photo.landing-wall { margin: 0; }
+.story-bubble {
+  position: absolute; left: 12px; right: 12px; bottom: 12px; margin: 0;
+  background: rgba(251,248,238,.96); color: var(--ink);
+  border-radius: 14px; border-bottom: 4px solid var(--pink);
+  padding: 10px 14px; font-weight: 600; font-size: 15px; line-height: 1.45;
+  box-shadow: 0 6px 18px rgba(30,35,64,.25);
+}
+.story-bubble.ask-bubble { left: auto; max-width: 78%; border-bottom-color: var(--blue); }
+.story-text { display: grid; gap: 8px; align-content: center; }
+.story-num {
+  display: inline-grid; place-items: center; width: 40px; height: 40px;
+  border-radius: 50%; background: var(--blue); color: #fff;
+  font-family: var(--sign); font-size: 22px; line-height: 1;
+  box-shadow: 0 3px 0 var(--pink);
+}
+.story-text h3 { margin: 0; font-family: var(--sign); font-weight: 400; font-size: 26px; line-height: 1.2; color: var(--blue); text-wrap: balance; }
+.story-text p { font-size: 16px; }
+.story-caption { color: var(--muted); }
+.story-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.story-chip { padding: 5px 12px; border-radius: 999px; color: #fff; font-weight: 600; font-size: 14px; }
+.story-chip.danger { background: var(--danger); }
+.story-chip.safe { background: var(--safe); }
+@media (min-width: 760px) {
+  .story-chapter { grid-template-columns: 1.15fr .85fr; gap: 24px; padding: 22px; }
+  .story-chapter.flip .story-photo { order: 2; }
+  .story-chapter.flip .story-text { order: 1; }
+}
