@@ -3,12 +3,30 @@
 import { useCallback, useEffect, useState } from "react";
 import sample from "@/data/sample-home.json";
 import { AppDataSchema, HomeDataSchema, type AppData, type HomeData } from "./home";
+import { SAMPLE_WALL_PHOTO } from "./sample-wall-photo";
 
 /** The home, its photos and its audio live in this browser's IndexedDB. */
 
+/** Demo TV wall uses the realistic sample photo (geometry in sample-home.json is aligned to it). */
+function withSamplePhoto(data: HomeData): HomeData {
+  if (!data.home.isDemo) return data;
+  const demoWall = data.walls.find((w) => w.id === "wall-1");
+  if (!demoWall || (demoWall.photoUrl && !demoWall.photoUrl.startsWith("/sample/"))) return data;
+  const seed = HomeDataSchema.parse(sample);
+  return {
+    ...data,
+    walls: data.walls.map((w) =>
+      w.id === "wall-1" && (!w.photoUrl || w.photoUrl.startsWith("/sample/"))
+        ? { ...seed.walls[0], photoUrl: SAMPLE_WALL_PHOTO }
+        : w,
+    ),
+    zones: data.zones.some((z) => z.wallId === "wall-1") ? seed.zones : data.zones,
+    paths: data.paths.some((p) => p.wallId === "wall-1") ? seed.paths : data.paths,
+  };
+}
 const SEED: HomeData = (() => {
   const parsed = HomeDataSchema.parse(sample);
-  return { ...parsed, home: { ...parsed.home, isDemo: true } };
+  return withSamplePhoto({ ...parsed, home: { ...parsed.home, isDemo: true } });
 })();
 const ACTIVE_KEY = "deewar-active-home";
 
@@ -22,7 +40,7 @@ function activeHomeId(): string | null {
 /** Loads all homes, migrating the old single-home record if present. */
 async function loadApp(): Promise<AppData> {
   const savedApp = AppDataSchema.safeParse(await store("readonly", (s) => s.get("app")));
-  if (savedApp.success && savedApp.data.homes.length) return savedApp.data;
+  if (savedApp.success && savedApp.data.homes.length) return { homes: savedApp.data.homes.map(withSamplePhoto) };
   const savedHome = HomeDataSchema.safeParse(await store("readonly", (s) => s.get("home")));
   const first = savedHome.success
     ? { ...savedHome.data, home: { ...savedHome.data.home, isDemo: savedHome.data.home.isDemo ?? true } }

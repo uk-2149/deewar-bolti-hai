@@ -6,6 +6,7 @@ import { Screws } from "@/components/icons";
 import { useSession } from "@/components/app-shell";
 import { enterDemo } from "@/lib/auth";
 import { useLang } from "@/lib/i18n";
+import { SAMPLE_WALL_PHOTO } from "@/lib/sample-wall-photo";
 
 export default function LandingPage() {
   const router = useRouter();
@@ -55,11 +56,11 @@ export default function LandingPage() {
           )}
         </p>
         <figure className="landing-wall">
-          {/* Generated illustration, labelled as such — not a real capture. */}
-          <img src="/sample/landing-wall-illustration.svg" alt={t("Plaster se pehle wali deewar — illustration")} />
+          {/* AI-generated realistic sample photo, labelled as sample — not a real capture. */}
+          <img src={SAMPLE_WALL_PHOTO} alt={t("Plaster se pehle wali sample deewar")} />
           <span className="landing-zone safe">{t("Khali — yahan safe hai")}</span>
           <span className="landing-zone danger">{t("Garam paani — drill mat karo")}</span>
-          <figcaption className="small">{t("Illustration hai — asli photo aapke ghar ki hogi, plaster se pehle wali.")}</figcaption>
+          <figcaption className="small">{t("Sample deewar photo hai — asli photo aapke ghar ki hogi, plaster se pehle wali.")}</figcaption>
         </figure>
         <div className="row fill">
           <button type="button" className="btn sunny" onClick={demo}>

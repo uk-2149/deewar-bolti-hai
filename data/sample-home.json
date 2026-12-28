@@ -64,12 +64,12 @@
       "photoUrl": "/sample/tv-wall-pre-plaster.jpg",
       "roomId": "room-1",
       "widthCm": 360,
-      "heightCm": 300,
+      "heightCm": 203,
       "anchors": [
         {
           "kind": "switchboard",
-          "xCm": 216,
-          "yCm": 120
+          "xCm": 256,
+          "yCm": 124
         },
         {
           "kind": "floor_line",
@@ -94,20 +94,20 @@
       "label": "Hot-water line",
       "polygon": [
         {
-          "x": 0.52,
-          "y": 0.08
+          "x": 0.7,
+          "y": 0.04
         },
         {
-          "x": 0.68,
-          "y": 0.08
+          "x": 0.85,
+          "y": 0.04
         },
         {
-          "x": 0.68,
-          "y": 0.91
+          "x": 0.85,
+          "y": 0.92
         },
         {
-          "x": 0.52,
-          "y": 0.91
+          "x": 0.7,
+          "y": 0.92
         }
       ],
       "wallId": "wall-1"
@@ -119,19 +119,19 @@
       "polygon": [
         {
           "x": 0.08,
-          "y": 0.18
+          "y": 0.14
         },
         {
-          "x": 0.42,
-          "y": 0.18
+          "x": 0.4,
+          "y": 0.14
         },
         {
-          "x": 0.42,
-          "y": 0.7
+          "x": 0.4,
+          "y": 0.44
         },
         {
           "x": 0.08,
-          "y": 0.7
+          "y": 0.44
         }
       ],
       "wallId": "wall-1"
@@ -148,12 +148,12 @@
       "safetyMarginCm": 10,
       "pointsCm": [
         {
-          "x": 216,
-          "y": 255
+          "x": 279,
+          "y": 192
         },
         {
-          "x": 216,
-          "y": 40
+          "x": 279,
+          "y": 16
         }
       ],
       "voiceNoteId": "note-1"

@@ -343,7 +343,7 @@ form.paper .row { margin: 0; }
 .landing-wall { position: relative; margin: 20px 0 0; }
 .landing-wall img { display: block; width: 100%; border-radius: 12px; border: 3px solid var(--plate); box-shadow: 0 4px 0 #7fb9b6; }
 .landing-zone { position: absolute; padding: 3px 10px; border-radius: 4px; font-size: 14px; font-weight: 600; color: #fff; }
-.landing-zone.safe { left: 4%; top: 38%; background: var(--safe); }
-.landing-zone.danger { right: 4%; top: 22%; background: var(--danger); }
+.landing-zone.safe { left: 5%; top: 30%; background: var(--safe); box-shadow: 0 0 0 3px rgba(31,138,76,.35); }
+.landing-zone.danger { left: 63%; top: 16%; background: var(--danger); box-shadow: 0 0 0 3px rgba(196,22,28,.35); }
 .landing-wall figcaption { margin-top: 8px; color: var(--muted); }
 .wall-thumb { display: block; width: 100%; aspect-ratio: 168 / 116; object-fit: cover; }
