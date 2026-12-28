@@ -347,3 +347,50 @@ form.paper .row { margin: 0; }
 .landing-zone.danger { left: 63%; top: 16%; background: var(--danger); box-shadow: 0 0 0 3px rgba(196,22,28,.35); }
 .landing-wall figcaption { margin-top: 8px; color: var(--muted); }
 .wall-thumb { display: block; width: 100%; aspect-ratio: 168 / 116; object-fit: cover; }
+
+/* ---------- home page: professional polish ---------- */
+main.home-page { max-width: 1120px; gap: 20px; padding-bottom: 48px; }
+.home-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-end; gap:16px; padding:22px 24px; background:linear-gradient(135deg,var(--blue-deep),var(--blue) 65%,#1d5a8a); border-radius:20px; color:#fff; box-shadow:0 12px 32px rgba(14,44,99,.28); border-bottom:5px solid var(--pink); }
+.home-head h1 { color:#fff; font-size:clamp(28px,4vw,40px); text-shadow:none; letter-spacing:.2px; }
+.home-head .pill { margin-top:8px; }
+.pill { display:inline-flex; align-items:center; padding:3px 10px; border-radius:999px; background:rgba(255,255,255,.16); color:#fff; font-size:13px; font-weight:600; }
+.pill.warn { background:#fff3d6; color:#7a5200; } .pill.ok { background:#e2f4ea; color:var(--safe); }
+.home-stats { display:flex; gap:10px; margin:0; }
+.home-stats div { min-width:76px; padding:10px 14px; border-radius:14px; background:rgba(255,255,255,.12); backdrop-filter:blur(4px); text-align:center; }
+.home-stats dt { font-size:12px; text-transform:uppercase; letter-spacing:.06em; opacity:.85; }
+.home-stats dd { margin:2px 0 0; font-size:24px; font-weight:700; line-height:1; }
+.home-grid { display:grid; gap:20px; align-items:start; }
+.home-main { display:flex; flex-direction:column; gap:16px; min-width:0; }
+@media (min-width:900px){ .home-grid{grid-template-columns:1.15fr .85fr} .rooms-panel{position:sticky;top:16px} }
+.home-page .plate { border-radius:20px; box-shadow:0 10px 28px rgba(30,35,64,.14); border:1px solid #e3ddca; padding:26px; }
+.home-page .bell { width:104px; height:104px; box-shadow:0 8px 20px rgba(23,64,139,.35),0 0 0 2px var(--metal); transition:transform .15s,box-shadow .15s; }
+.home-page .bell:hover:not(:disabled){ transform:translateY(-2px); box-shadow:0 12px 26px rgba(23,64,139,.4),0 0 0 2px var(--metal); }
+.home-page .record-text h2, .home-page .plate h2 { font-size:26px; }
+.home-page input:not([type=file]) { border-radius:12px; border-color:#b9c2d8; }
+.home-page input:focus { outline:3px solid rgba(216,27,115,.25); border-color:var(--blue); }
+.home-page .btn { border-radius:12px; box-shadow:0 4px 12px rgba(23,64,139,.22); }
+.home-page .chip { border-radius:999px; background:#fff; border-color:#c9d2e6; transition:all .15s; }
+.home-page .chip:hover:not(:disabled){ border-color:var(--blue); color:var(--blue); transform:translateY(-1px); }
+.home-page .asked { box-shadow:0 6px 16px rgba(23,64,139,.25); }
+.home-page .answer { border-radius:20px; border-width:2px; box-shadow:0 12px 30px rgba(30,35,64,.16); }
+.home-page .answer strong { font-size:30px; text-align:left; }
+.rooms-panel, .home-page .dado, .home-page > .paper { background:var(--plate); border:1px solid #e3ddca; border-radius:20px; box-shadow:0 10px 28px rgba(30,35,64,.12); padding:22px; }
+.home-page .dado { margin:0; color:var(--ink); border-image:none; border-top:5px solid var(--pink); }
+.home-page .dado > h2 { color:var(--blue); font-size:26px; }
+.home-page .diary { border-top:0; background:transparent; padding:0; }
+.home-page .diary-line { padding:12px 4px; }
+.home-page .item-label { font-weight:600; color:var(--blue); }
+.home-page .player { background:#fff; border:1px solid var(--line); border-radius:999px; padding:6px 14px 6px 6px; }
+.home-page .play { width:42px; height:42px; }
+.rooms-panel .tiles { grid-template-columns:repeat(auto-fill,minmax(170px,1fr)); gap:16px; }
+.rooms-panel .wall-tile { border-radius:16px; box-shadow:0 6px 18px rgba(30,35,64,.12); transition:transform .18s,box-shadow .18s; height:100%; }
+.rooms-panel .wall-tile:hover { transform:translateY(-4px); box-shadow:0 14px 30px rgba(30,35,64,.2); }
+.rooms-panel .wall-thumb, .rooms-panel .bricks { aspect-ratio:16/10; }
+.rooms-panel .wall-tile-text { gap:6px; padding:14px; }
+.rooms-panel .wall-tile-text .pill { align-self:flex-start; margin-top:auto; }
+.room-add { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; min-height:180px; border:2px dashed #9db4d8; border-radius:16px; background:rgba(255,255,255,.55); color:var(--blue); font:inherit; font-weight:600; cursor:pointer; transition:all .15s; }
+.room-add span { font-size:34px; line-height:1; }
+.room-add:hover { border-color:var(--blue); background:#fff; transform:translateY(-2px); }
+.home-page .heading h2 { font-size:24px; }
+.home-page .status, .home-page .small { color:var(--muted); }
+@media (max-width:640px){ .home-stats{width:100%} .home-stats div{flex:1;min-width:0} .home-head{padding:18px} }

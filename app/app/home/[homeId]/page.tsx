@@ -65,23 +65,34 @@ function Home({
   }
 
   return (
-    <main>
+    <main className="home-page">
       <TopBar session={session} />
       <Crumbs items={[{ label: t("Mere ghar"), href: "/app" }, { label: data.home.name }]} />
-      <header className="title">
-        <h1>{data.home.name}</h1>
-        {data.home.isDemo && <p>{t("Demo ghar")}</p>}
+      <header className="home-head">
+        <div>
+          <h1>{data.home.name}</h1>
+          {data.home.isDemo && <span className="pill">{t("Demo ghar")}</span>}
+        </div>
+        <dl className="home-stats">
+          <div><dt>{t("Kamre")}</dt><dd>{data.rooms.length}</dd></div>
+          <div><dt>{t("Deewarein")}</dt><dd>{data.walls.length}</dd></div>
+          <div><dt>{t("photo baaki")}</dt><dd>{missing}</dd></div>
+          <div><dt>{t("Yaadein")}</dt><dd>{data.memoryItems.length}</dd></div>
+        </dl>
       </header>
       {saveError && <div className="error">{t(saveError)}</div>}
 
+      <div className="home-grid">
+      <div className="home-main">
       <AskPanel
         data={data}
         wallId={null}
         tapCm={null}
         examples={[t("Main valve kahan hai?"), t("Paint code kya hai?")]}
       />
+      </div>
 
-      <section>
+      <section className="rooms-panel">
         <div className="heading">
           <h2>{t("Kamre")}</h2>
           {missing > 0 && <b>{t("{count} photo baaki", { count: missing })}</b>}
@@ -103,11 +114,16 @@ function Home({
                     })}
                   </span>
                   <strong>{r.name}</strong>
-                  <b>{pending > 0 ? t("{count} photo baaki →", { count: pending }) : t("Deewarein dekho →")}</b>
+                  <span className={pending > 0 ? "pill warn" : "pill ok"}>{pending > 0 ? t("{count} photo baaki", { count: pending }) : t("Deewarein dekho →")}</span>
                 </span>
               </Link>
             );
           })}
+          {!addingRoom && (
+            <button type="button" className="room-add" onClick={() => setAddingRoom(true)}>
+              <span aria-hidden>+</span>{t("Kamra jodo")}
+            </button>
+          )}
         </div>
 
         {addingRoom ? (
@@ -131,14 +147,9 @@ function Home({
               </button>
             </div>
           </form>
-        ) : (
-          <div className="row fill">
-            <button type="button" className="btn dashed" onClick={() => setAddingRoom(true)}>
-              {t("+ Kamra")}
-            </button>
-          </div>
-        )}
+        ) : null}
       </section>
+      </div>
 
       <MemoryCard data={data} update={update} />
 

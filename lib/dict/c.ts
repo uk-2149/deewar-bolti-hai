@@ -4,6 +4,7 @@
  * the keys; templated ones carry {placeholders}).
  */
 export const dictC: Record<string, { en: string; hi: string }> = {
+  Yaadein: { en: "Memories", hi: "यादें" },
   // Navigation (aria label)
   "Main navigation": { en: "Main navigation", hi: "मुख्य नेविगेशन" },
   "Plaster se pehle wali sample deewar": { en: "Sample wall before plaster", hi: "प्लास्टर से पहले की सैंपल दीवार" },
