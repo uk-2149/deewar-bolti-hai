@@ -66,10 +66,12 @@ function Home({
 
   return (
     <main className="home-page">
-      <TopBar session={session} />
-      <Crumbs items={[{ label: t("Mere ghar"), href: "/app" }, { label: data.home.name }]} />
+      <div className="home-top">
+        <Crumbs items={[{ label: t("Mere ghar"), href: "/app" }, { label: data.home.name }]} />
+        <TopBar session={session} />
+      </div>
       <header className="home-head">
-        <div>
+        <div className="home-title">
           <h1>{data.home.name}</h1>
           {data.home.isDemo && <span className="pill">{t("Demo ghar")}</span>}
         </div>
@@ -90,6 +92,7 @@ function Home({
         tapCm={null}
         examples={[t("Main valve kahan hai?"), t("Paint code kya hai?")]}
       />
+      <MemoryCard data={data} update={update} />
       </div>
 
       <section className="rooms-panel">
@@ -106,7 +109,7 @@ function Home({
             const pending = walls.filter((w) => !w.capturedAt).length;
             return (
               <Link key={r.id} className="wall-tile" href={`/app/home/${homeId}/room/${r.id}`}>
-                {(() => { const ph = walls.find((w) => w.photoUrl && !w.photoUrl.startsWith("/sample/"))?.photoUrl; return ph ? <img className="wall-thumb" src={ph} alt="" /> : <div className="bricks" />; })()}
+                {(() => { const ph = walls.find((w) => w.photoUrl && !w.photoUrl.startsWith("/sample/"))?.photoUrl; return (<span className="room-cover">{ph ? <img className="wall-thumb" src={ph} alt="" /> : <><span className="bricks" /><span className="cover-tag">{t("photo baaki")}</span></>}</span>); })()}
                 <span className="wall-tile-text">
                   <span className="small">
                     {t(walls.length === 1 ? "{count} deewar" : "{count} deewarein", {
@@ -151,9 +154,7 @@ function Home({
       </section>
       </div>
 
-      <MemoryCard data={data} update={update} />
-
-      <section className="paper">
+      <section className="paper settings-card">
         <h2>{t("Ghar ki setting")}</h2>
         {renaming ? (
           <form
