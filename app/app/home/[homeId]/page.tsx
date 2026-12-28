@@ -8,6 +8,7 @@ import { Crumbs, Guard, TopBar } from "@/components/app-shell";
 import { MemoryCard } from "@/components/memory-card";
 import type { HomeData } from "@/lib/home";
 import { useLang } from "@/lib/i18n";
+import { SAMPLE_WALL_PHOTO } from "@/lib/sample-wall-photo";
 import { newId, setActiveHome, useApp } from "@/lib/store";
 
 export default function HomePage() {
@@ -109,7 +110,7 @@ function Home({
             const pending = walls.filter((w) => !w.capturedAt).length;
             return (
               <Link key={r.id} className="wall-tile" href={`/app/home/${homeId}/room/${r.id}`}>
-                {(() => { const ph = walls.find((w) => w.photoUrl && !w.photoUrl.startsWith("/sample/"))?.photoUrl; return (<span className="room-cover">{ph ? <img className="wall-thumb" src={ph} alt="" /> : <><span className="bricks" /><span className="cover-tag">{t("photo baaki")}</span></>}</span>); })()}
+                {(() => { const ph = walls.find((w) => w.photoUrl && !w.photoUrl.startsWith("/sample/"))?.photoUrl; return (<span className={ph ? "room-cover" : "room-cover pending"}><img className="wall-thumb" src={ph ?? SAMPLE_WALL_PHOTO} alt="" /></span>); })()}
                 <span className="wall-tile-text">
                   <span className="small">
                     {t(walls.length === 1 ? "{count} deewar" : "{count} deewarein", {
@@ -128,6 +129,23 @@ function Home({
             </button>
           )}
         </div>
+
+        {data.walls.length > 0 && (
+          <div className="walls-mini">
+            <h3>{t("Deewarein")}</h3>
+            <ul>
+              {data.walls.map((w) => (
+                <li key={w.id}>
+                  <Link href={`/wall/${w.id}`}>
+                    <span className="walls-mini-name">{w.name}</span>
+                    <span className="walls-mini-room">{data.rooms.find((r) => r.id === w.roomId)?.name}</span>
+                    <span className={w.capturedAt ? "pill ok" : "pill warn"}>{w.capturedAt ? t("Photo hai") : t("photo baaki")}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
 
         {addingRoom ? (
           <form className="paper" onSubmit={addRoom}>

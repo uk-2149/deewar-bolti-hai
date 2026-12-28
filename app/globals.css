@@ -442,3 +442,62 @@ main.home-page { max-width:1200px; gap:16px; padding:0 24px 40px; }
 .settings-card .row { margin:0; }
 .home-page .small, .home-page .status, .crumbs { color:var(--muted); }
 @media (max-width:640px){ main.home-page{padding:0 16px 32px} .home-stats{max-width:none} }
+
+/* ---------- home page: third polish pass (visual QA) ---------- */
+:root { --muted:#2e3552; }
+body {
+  background:
+    radial-gradient(ellipse 900px 480px at 50% -120px, rgba(255,255,255,.5), transparent 65%),
+    radial-gradient(ellipse 700px 520px at 0% 45%, rgba(23,64,139,.14), transparent 65%),
+    radial-gradient(ellipse 700px 520px at 100% 45%, rgba(216,27,115,.10), transparent 65%),
+    radial-gradient(ellipse 1200px 700px at 50% 115%, rgba(14,44,99,.16), transparent 65%),
+    repeating-linear-gradient(0deg, rgba(255,255,255,.05) 0 2px, transparent 2px 5px),
+    repeating-linear-gradient(90deg, rgba(30,35,64,.03) 0 1px, transparent 1px 4px),
+    linear-gradient(180deg, #b7e2de, var(--wall) 38%, #93cbc8);
+  background-attachment: fixed;
+}
+/* 1. columns size to content; walls list fills the rooms panel */
+.home-grid { align-items:start; }
+.home-main .dado { flex:none; }
+.rooms-panel .tiles { flex:none; }
+.walls-mini { margin-top:20px; padding-top:16px; border-top:1px solid #ddd5bd; }
+.walls-mini h3 { margin:0 0 8px; font-family:var(--sign); font-weight:400; font-size:20px; color:var(--blue); }
+.walls-mini ul { list-style:none; margin:0; padding:0; display:grid; gap:6px; }
+.walls-mini a {
+  display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:12px;
+  background:#fff; border:1px solid #d9d2ba; color:var(--ink); text-decoration:none;
+  transition:border-color .15s, transform .15s, box-shadow .15s;
+}
+.walls-mini a:hover { border-color:var(--blue); transform:translateY(-1px); box-shadow:0 6px 16px rgba(30,35,64,.12); }
+.walls-mini-name { font-weight:600; }
+.walls-mini-room { color:var(--muted); font-size:14px; }
+.walls-mini .pill { margin-left:auto; flex:none; }
+/* 2. consistent room imagery: same photo, pending = muted duotone */
+.room-cover .wall-thumb { filter:brightness(1.07) saturate(1.08) contrast(1.02); }
+.room-cover.pending .wall-thumb { filter:grayscale(.8) brightness(1.04) contrast(.92); opacity:.72; }
+.room-cover.pending::after { background:linear-gradient(180deg, rgba(23,64,139,.18), rgba(14,44,99,.42)); box-shadow:inset 0 0 0 3px rgba(255,255,255,.55); }
+/* 4. contrast */
+input::placeholder { color:#4b5370; opacity:1; }
+.home-page .btn:disabled { background:#5f6b8f; border-color:#5f6b8f; color:#fff; }
+.home-page .chip:disabled { background:#e3ddcb; border-color:#b3ab93; color:#3d4460; }
+.home-page .small, .home-page .status, .crumbs, .topbar .small { color:var(--muted); font-weight:500; }
+.home-page .item .link, .topbar .link { color:#2e3552; font-weight:600; }
+.home-stats dt { opacity:1; color:#d7e4ff; font-weight:600; }
+.home-head .pill { background:rgba(255,255,255,.24); border:1px solid rgba(255,255,255,.45); color:#fff; }
+.pill.warn { background:#ffe9b8; color:#6b4a00; }
+.pill.ok { background:#d3efdf; color:#075c33; }
+/* 5. card hierarchy + compact settings */
+.rooms-panel .wall-tile { background:#fff; border:1px solid #cfc7ab; box-shadow:0 4px 14px rgba(30,35,64,.14); }
+.rooms-panel .tiles { align-items:stretch; }
+.room-add { height:auto; align-self:stretch; background:rgba(255,255,255,.75); border-color:#7d97c4; }
+.settings-card { align-self:flex-start; width:auto; max-width:100%; padding:12px 18px; gap:6px 18px; }
+.settings-card h2 { font-size:18px; }
+.settings-card .btn { min-height:40px; padding:6px 14px; }
+.settings-card form.row { flex-wrap:wrap; }
+/* 7. memory rows: fixed label column */
+.home-page .diary .item { grid-template-columns:150px minmax(0,1fr) auto; align-items:baseline; column-gap:14px; }
+.home-page .item-label { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+@media (max-width:560px){
+  .home-page .diary .item { grid-template-columns:118px minmax(0,1fr) auto; }
+  .walls-mini-room { display:none; }
+}
