@@ -91,7 +91,7 @@ function Home({
         data={data}
         wallId={null}
         tapCm={null}
-        examples={[t("Main valve kahan hai?"), t("Paint code kya hai?")]}
+        examples={[t("Main valve kahan hai?"), t("Paint code kya hai?"), t("Pipe kahan hai?")]}
       />
       <MemoryCard data={data} update={update} />
       </div>
@@ -110,7 +110,17 @@ function Home({
             const pending = walls.filter((w) => !w.capturedAt).length;
             return (
               <Link key={r.id} className="wall-tile" href={`/app/home/${homeId}/room/${r.id}`}>
-                {(() => { const ph = walls.find((w) => w.photoUrl && !w.photoUrl.startsWith("/sample/"))?.photoUrl; return (<span className={ph ? "room-cover" : "room-cover pending"}><img className="wall-thumb" src={ph ?? SAMPLE_WALL_PHOTO} alt="" /></span>); })()}
+                {(() => { const ph = walls.find((w) => w.photoUrl && !w.photoUrl.startsWith("/sample/"))?.photoUrl; return (
+                  <span className={ph ? "room-cover" : "room-cover pending"}>
+                    <img className="wall-thumb" src={ph ?? SAMPLE_WALL_PHOTO} alt="" />
+                    {!ph && (
+                      <span className="pending-cover-label">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l2-2h6l2 2h3v12H4z" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round"/><circle cx="12" cy="13" r="3.2" fill="none" stroke="currentColor" strokeWidth="1.8"/></svg>
+                        {t("photo baaki")}
+                      </span>
+                    )}
+                  </span>
+                ); })()}
                 <span className="wall-tile-text">
                   <span className="small">
                     {t(walls.length === 1 ? "{count} deewar" : "{count} deewarein", {
