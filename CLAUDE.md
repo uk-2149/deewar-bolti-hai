@@ -59,6 +59,7 @@ desktop Chrome at phone size, using a synthetic voice)
   questions and translates. Unmarked wall = "unknown", never "safe".
 - Routes: `/api/transcribe` (`saaras:v4`), `/api/tags`, `/api/memory` and
   `/api/ask` (`sarvam-105b`), `/api/speak` (`bulbul:v4-flash`). Details: TECHNICAL §6.
+- `lib/rate-limit.ts` caps Sarvam calls per visitor and per day (TECHNICAL §7).
 - `lib/store.ts`: data, photos and audio stay in this browser (IndexedDB).
 - With the APIs unreachable, asking still works (text + mistri audio, in
   Hindi/English); only the spoken answer is missing.

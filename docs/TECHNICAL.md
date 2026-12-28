@@ -222,6 +222,12 @@ No true 3D in v1. Each wall has a **2D frame in centimetres**:
 | `POST /api/speak` | ✅ Built | Answer text → Sarvam TTS audio |
 | Home/room/wall CRUD | ✅ In browser | `lib/store.ts`, no server route; DB later 💭 |
 
+**Request limits ✅** (`lib/rate-limit.ts`): 60 Sarvam calls per visitor per
+10 minutes and 1,500 a day in total. Over the limit, routes return 429;
+`/api/ask` skips the LLM and still answers. Counts are kept in server memory,
+so each Vercel copy counts separately and a restart resets them. Before
+sharing a public link, also add a rate-limit rule at the host.
+
 All routes: server-side only secrets, JSON errors with human-readable
 `error` field, no stack traces or keys in responses.
 
@@ -230,6 +236,7 @@ All routes: server-side only secrets, JSON errors with human-readable
 | Var | Where | Purpose |
 |---|---|---|
 | `SARVAM_API_KEY` | `.env.local` (from `.env.example`), Vercel env later | Sarvam API subscription key. **Never commit. Never expose to client** (no `NEXT_PUBLIC_` prefix). |
+| `SARVAM_DAILY_LIMIT` | Same places, optional | Most Sarvam calls per day for all visitors together. Default 1500. |
 
 Get a key from the Sarvam/Indus dashboard → Key Management. Hackathon
 accounts may have Indus credits; verify credits landed before demo day.
