@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { Crumbs, Guard, TopBar } from "@/components/app-shell";
 import { WallTile } from "@/components/wall-tile";
 import type { HomeData } from "@/lib/home";
+import { useLang } from "@/lib/i18n";
 import { newId, setActiveHome, useApp } from "@/lib/store";
 
 export default function RoomPage() {
@@ -27,6 +28,7 @@ function Room({
   session: { username: string; demo: boolean };
 }) {
   const router = useRouter();
+  const { t } = useLang();
   const { app, saveError, updateApp } = useApp();
   const [wallName, setWallName] = useState("");
   const [adding, setAdding] = useState(false);
@@ -35,16 +37,16 @@ function Room({
 
   useEffect(() => setActiveHome(homeId), [homeId]);
 
-  if (!app) return <main className="status">Kamra khul raha hai…</main>;
+  if (!app) return <main className="status">{t("Kamra khul raha hai…")}</main>;
   const data = app.homes.find((h) => h.home.id === homeId);
   const room = data?.rooms.find((r) => r.id === roomId);
   if (!data || !room)
     return (
       <main>
         <TopBar session={session} />
-        <p>Ye kamra nahi mila.</p>
+        <p>{t("Ye kamra nahi mila.")}</p>
         <Link className="back" href={`/app/home/${homeId}`}>
-          ← Ghar
+          {t("← Ghar")}
         </Link>
       </main>
     );
@@ -75,7 +77,7 @@ function Room({
       <TopBar session={session} />
       <Crumbs
         items={[
-          { label: "Mere ghar", href: "/app" },
+          { label: t("Mere ghar"), href: "/app" },
           { label: data.home.name, href: `/app/home/${homeId}` },
           { label: room.name },
         ]}
@@ -84,17 +86,18 @@ function Room({
         <h1>{room.name}</h1>
         <p>{data.home.name}</p>
       </header>
-      {saveError && <div className="error">{saveError}</div>}
+      {saveError && <div className="error">{t(saveError)}</div>}
 
       <section>
         <div className="heading">
-          <h2>Deewarein</h2>
-          {walls.some((w) => !w.capturedAt) && <b>photo baaki</b>}
+          <h2>{t("Deewarein")}</h2>
+          {walls.some((w) => !w.capturedAt) && <b>{t("photo baaki")}</b>}
         </div>
         {walls.length === 0 && (
           <p className="lead">
-            Is kamre mein abhi koi deewar nahi hai. Pehli deewar jodo, phir plaster se pehle photo
-            lo aur mistri ki awaaz save karo.
+            {t(
+              "Is kamre mein abhi koi deewar nahi hai. Pehli deewar jodo, phir plaster se pehle photo lo aur mistri ki awaaz save karo.",
+            )}
           </p>
         )}
         <div className="tiles">
@@ -106,10 +109,10 @@ function Room({
         {adding ? (
           <form className="paper" onSubmit={addWall}>
             <label className="field">
-              Deewar ka naam
+              {t("Deewar ka naam")}
               <input
                 autoFocus
-                placeholder="Jaise “TV wall”, “Bed ke peeche wali”"
+                placeholder={t("Jaise “TV wall”, “Bed ke peeche wali”")}
                 maxLength={120}
                 value={wallName}
                 onChange={(e) => setWallName(e.target.value)}
@@ -117,24 +120,24 @@ function Room({
             </label>
             <div className="row fill">
               <button className="btn" disabled={!wallName.trim()}>
-                Deewar jodo, photo lo →
+                {t("Deewar jodo, photo lo →")}
               </button>
               <button type="button" className="btn quiet" onClick={() => setAdding(false)}>
-                Rehne do
+                {t("Rehne do")}
               </button>
             </div>
           </form>
         ) : (
           <div className="row fill">
             <button type="button" className="btn dashed" onClick={() => setAdding(true)}>
-              + Deewar
+              {t("+ Deewar")}
             </button>
           </div>
         )}
       </section>
 
       <section className="paper">
-        <h2>Kamre ki setting</h2>
+        <h2>{t("Kamre ki setting")}</h2>
         {renaming ? (
           <form
             className="row"
@@ -154,11 +157,11 @@ function Room({
               maxLength={120}
               value={newName}
               onChange={(e) => setNewName(e.target.value)}
-              aria-label="Kamre ka naya naam"
+              aria-label={t("Kamre ka naya naam")}
             />
-            <button className="btn">Save</button>
+            <button className="btn">{t("Save")}</button>
             <button type="button" className="btn quiet" onClick={() => setRenaming(false)}>
-              Rehne do
+              {t("Rehne do")}
             </button>
           </form>
         ) : (
@@ -171,13 +174,16 @@ function Room({
                 setRenaming(true);
               }}
             >
-              Naam badlo
+              {t("Naam badlo")}
             </button>
             <button
               type="button"
               className="link"
               onClick={async () => {
-                if (!confirm(`“${room.name}” aur uski deewarein mit jayengi. Pakka?`)) return;
+                if (
+                  !confirm(t("“{name}” aur uski deewarein mit jayengi. Pakka?", { name: room.name }))
+                )
+                  return;
                 const wallIds = new Set(walls.map((w) => w.id));
                 const ok = await update((d) => ({
                   ...d,
@@ -190,7 +196,7 @@ function Room({
                 if (ok) router.push(`/app/home/${homeId}`);
               }}
             >
-              Kamra hatao
+              {t("Kamra hatao")}
             </button>
           </div>
         )}

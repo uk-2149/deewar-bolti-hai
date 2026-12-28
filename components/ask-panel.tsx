@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { buildAnswer, guessLanguage, readIntent, type Answer } from "@/lib/ask";
 import type { HomeData, Point, VoiceNote } from "@/lib/home";
 import { useMediaUrl } from "@/lib/store";
-import { transcribeAudio } from "@/lib/voice";
+import { useLang } from "@/lib/i18n";
+import { errorMessage, transcribeAudio } from "@/lib/voice";
 import { AudioPlayer } from "./audio-player";
 import { Screws } from "./icons";
 import { RecordButton } from "./record-button";
@@ -13,12 +14,16 @@ import { VoiceNoteCard } from "./voice-note";
 // 1 silent sample. Playing it inside a tap lets iPhones play the answer later.
 const SILENCE = "data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQIAAAAAAA==";
 
+// Hinglish source strings; t() renders them in the UI language.
 const VERDICT: Record<Answer["verdict"], string> = {
-  danger: "ड्रिल मत करो",
-  safe: "खाली मार्क है",
-  unknown: "पक्का नहीं",
-  info: "घर को याद है",
+  danger: "Drill mat karo",
+  safe: "Khali mark hai",
+  unknown: "Pakka nahi",
+  info: "Ghar ko yaad hai",
 };
+
+/** A message kept as its Hinglish source (+vars), translated at render. */
+type Msg = { source: string; vars?: Record<string, string | number> };
 
 export function AskPanel(props: {
   data: HomeData;
@@ -30,12 +35,13 @@ export function AskPanel(props: {
   onAnswer?: () => void;
 }) {
   const { data, wallId, tapCm } = props;
+  const { lang, t, voiceLang } = useLang();
   const [text, setText] = useState("");
   const [asked, setAsked] = useState("");
   const [answer, setAnswer] = useState<Answer | null>(null);
   const [speechUrl, setSpeechUrl] = useState<string | null>(null);
   const [busy, setBusy] = useState("");
-  const [error, setError] = useState("");
+  const [error, setError] = useState<Msg | null>(null);
   const [notice, setNotice] = useState("");
   const [playing, setPlaying] = useState(false);
   const mutedRef = useRef(false); // user pressed "Chup"
@@ -77,7 +83,7 @@ export function AskPanel(props: {
     playerRef.current.src = SILENCE;
     void playerRef.current.play().catch(() => {});
     mutedRef.current = false;
-    setError("");
+    setError(null);
     setNotice("");
     setAnswer(null);
     setSpeechUrl(null);
@@ -113,7 +119,7 @@ export function AskPanel(props: {
       const res = await fetch("/api/ask", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ question, languageCode, wallId, tapCm, data }),
+        body: JSON.stringify({ question, languageCode, uiLanguage: lang, wallId, tapCm, data }),
       });
       if (!res.ok) throw new Error();
       result = await res.json();
@@ -124,6 +130,7 @@ export function AskPanel(props: {
         languageCode,
         wallId,
         tapCm,
+        displayLang: lang,
       });
     }
     if (!current()) return;
@@ -149,7 +156,10 @@ export function AskPanel(props: {
       if (url) URL.revokeObjectURL(url);
       return;
     }
-    if (!url) return setNotice("Jawab ki awaaz nahi ban payi (network ya Sarvam). Likha hua jawab upar hai.");
+    if (!url)
+      return setNotice(
+        "Jawab ki awaaz nahi ban payi (network ya Sarvam). Likha hua jawab upar hai.",
+      );
     setSpeechUrl(url);
     await play(url);
   }
@@ -159,28 +169,37 @@ export function AskPanel(props: {
     setBusy("Sawaal samajh raha hoon…");
     try {
       const { transcript, language_code } = await transcribeAudio(blob, filename);
+      // The speaker's detected language wins for voice: Odia (or any other
+      // language) is kept and answered in it, Hindi/English as detected.
+      // The UI language still sets the written answer's script via lang.
       if (run === runRef.current) await ask(transcript, language_code ?? guessLanguage(transcript));
     } catch (e) {
       if (run !== runRef.current) return;
       setBusy("");
-      setError(`${(e as Error).message} Sawaal likh ke bhi poochh sakte ho.`);
+      setError({
+        source: "{error} Sawaal likh ke bhi poochh sakte ho.",
+        vars: { error: errorMessage(e, t) },
+      });
     }
   }
 
   function askTyped(question: string) {
     if (!question.trim()) return;
     begin();
-    void ask(question.trim(), guessLanguage(question));
+    // Typed questions follow the UI language, unless typed in Odia script.
+    void ask(question.trim(), guessLanguage(question) === "od-IN" ? "od-IN" : voiceLang);
   }
 
   const bell = (
     <RecordButton
-      title="Ghar se poochho"
+      title={t("Ghar se poochho")}
       busy={busy !== ""}
-      status={busy || (wallId ? "Photo pe tap karo, phir ghanti dabao" : "Ghanti dabao, sawaal poochho")}
+      status={t(
+        busy || (wallId ? "Photo pe tap karo, phir ghanti dabao" : "Ghanti dabao, sawaal poochho"),
+      )}
       onStart={begin}
       onDone={onVoice}
-      onError={setError}
+      onError={(message) => setError({ source: message })}
     />
   );
   const typing = (
@@ -197,11 +216,11 @@ export function AskPanel(props: {
           value={text}
           maxLength={500}
           onChange={(e) => setText(e.target.value)}
-          placeholder="Ya yahan likho"
-          aria-label="Sawaal"
+          placeholder={t("Ya yahan likho")}
+          aria-label={t("Sawaal")}
         />
         <button className="btn" disabled={busy !== "" || !text.trim()}>
-          Poochho
+          {t("Poochho")}
         </button>
       </form>
       <div className="row chips">
@@ -211,7 +230,7 @@ export function AskPanel(props: {
           </button>
         ))}
       </div>
-      {error && <div className="error">{error}</div>}
+      {error && <div className="error">{t(error.source, error.vars)}</div>}
     </>
   );
   const otherNotes = props.notes?.filter((n) => !answer || n.id !== note?.id) ?? [];
@@ -219,7 +238,7 @@ export function AskPanel(props: {
   return (
     <>
       {wallId ? (
-        <section className="ask-typed" aria-label="Likh ke poochho">
+        <section className="ask-typed" aria-label={t("Likh ke poochho")}>
           {typing}
         </section>
       ) : (
@@ -234,22 +253,22 @@ export function AskPanel(props: {
       {answer && (
         <div ref={answerRef} className={`answer ${answer.verdict}`} aria-live="polite">
           <Screws />
-          <strong lang="hi">{VERDICT[answer.verdict]}</strong>
+          <strong lang={lang === "en" ? "en" : "hi"}>{t(VERDICT[answer.verdict])}</strong>
           <p>{answer.text}</p>
           {playing && (
             <button type="button" className="btn quiet" onClick={hush}>
-              Awaaz band karo
+              {t("Awaaz band karo")}
             </button>
           )}
-          {speechUrl && !playing && <AudioPlayer src={speechUrl} label="Jawab" />}
-          {notice && <p className="notice">{notice}</p>}
+          {speechUrl && !playing && <AudioPlayer src={speechUrl} label={t("Jawab")} />}
+          {notice && <p className="notice">{t(notice)}</p>}
         </div>
       )}
       {answer && note && <VoiceNoteCard note={note} />}
 
       {otherNotes.length > 0 && (
         <section>
-          <h2>Mistri ne kya bola tha</h2>
+          <h2>{t("Mistri ne kya bola tha")}</h2>
           {otherNotes.map((n) => (
             <VoiceNoteCard key={n.id} note={n} />
           ))}

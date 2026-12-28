@@ -104,3 +104,5 @@ fallback polish → TTS tuning. Never cut capture → zones → ask → playback
   Utkal's explicit instruction. Don't silently delete/alter existing
   content — state what changed and why.
 - Keep `AGENTS.md` and this file in sync when context changes.
+
+- ✅ Multilingual UI (28 Dec): Hinglish/English/हिन्दी navbar switcher, localStorage-persisted, `lib/i18n.tsx` + `lib/dict/{a,b,c}.ts`.

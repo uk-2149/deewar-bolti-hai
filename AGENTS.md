@@ -79,6 +79,8 @@ desktop Chrome at phone size, using a synthetic voice)
   home → room → wall hierarchy. Data model: `AppData { homes: HomeData[] }`
   in IndexedDB, migrating the old single-home record. Server auth/sync = roadmap.
 
+- ✅ Multilingual UI (28 Dec, Utkal asked): Hinglish (default) / English / हिन्दी switcher in the global navbar on every page, persisted in localStorage (`lib/i18n.tsx`, dictionaries `lib/dict/{a,b,c}.ts`, Hinglish source strings as keys). UI language sets default ask/TTS language (en→en-IN, hi/hinglish→hi-IN); Odia question detection/translation unchanged. Answer text: English / Devanagari Hindi / Hinglish by UI language.
+
 **📋 Next:** confirm Checkpoint 2 was submitted; real photo + mistri audio;
 phone test; demo video + submit (29 Dec).
 

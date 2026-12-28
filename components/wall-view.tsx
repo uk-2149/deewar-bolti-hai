@@ -3,6 +3,7 @@
 import { useState, type CSSProperties, type MouseEvent } from "react";
 import { bounds, cmToPhoto, dangerRadiusCm, photoToCm } from "@/lib/geometry";
 import type { Anchor, HomeData, Point, Wall } from "@/lib/home";
+import { useLang } from "@/lib/i18n";
 import { useMediaUrl } from "@/lib/store";
 
 export const ANCHOR_LABEL: Record<Anchor["kind"], string> = {
@@ -27,6 +28,7 @@ export function WallView(props: {
   onTap?: (cm: Point) => void;
 }) {
   const { wall, data, draftCm = [] } = props;
+  const { t } = useLang();
   const photo = useMediaUrl(wall.photoUrl);
   const [brokenPhoto, setBrokenPhoto] = useState<string | null>(null);
   const showPhoto = photo && photo !== brokenPhoto;
@@ -60,9 +62,13 @@ export function WallView(props: {
     >
       {showPhoto ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={photo} alt={`${wall.name}, plaster se pehle`} onError={() => setBrokenPhoto(photo)} />
+        <img
+          src={photo}
+          alt={t("{name}, plaster se pehle", { name: wall.name })}
+          onError={() => setBrokenPhoto(photo)}
+        />
       ) : (
-        <span className="no-photo">Asli photo nahi hai, sirf drawing</span>
+        <span className="no-photo">{t("Asli photo nahi hai, sirf drawing")}</span>
       )}
 
       {props.showZones && (
@@ -106,7 +112,8 @@ export function WallView(props: {
                 className={`tag-${z.kind}`}
                 style={at({ x: (box.minX + box.maxX) / 2, y: (box.minY + box.maxY) / 2 })}
               >
-                {z.kind === "safe" ? "✓ " : ""}{z.label}
+                {z.kind === "safe" ? "✓ " : ""}
+                {t(z.label)}
               </span>
             );
           })}
@@ -131,7 +138,7 @@ export function WallView(props: {
           .filter((a) => a.kind !== "floor_line")
           .map((a, i) => (
             <span key={i} className="anchor" style={at({ x: a.xCm, y: a.yCm })}>
-              {ANCHOR_LABEL[a.kind]}
+              {t(ANCHOR_LABEL[a.kind])}
             </span>
           ))}
 

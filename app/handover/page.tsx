@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import QRCode from "qrcode";
+import { useLang } from "@/lib/i18n";
 
 /**
  * Handover sticker: print this QR and stick it inside the main switchboard.
@@ -10,6 +11,7 @@ import QRCode from "qrcode";
  * no app install. The QR points at this deployment's home page.
  */
 export default function HandoverPage() {
+  const { t } = useLang();
   const [qr, setQr] = useState<string | null>(null);
   const [url, setUrl] = useState("");
 
@@ -24,35 +26,36 @@ export default function HandoverPage() {
   return (
     <main>
       <Link className="back" href="/app">
-        ← Ghar
+        {t("← Ghar")}
       </Link>
       <header className="hero">
-        <h1 lang="hi">घर सौंपो</h1>
-        <p>Switchboard ke andar chipka do. Saalon baad bhi deewar bolegi.</p>
+        <h1 lang="hi">{t("घर सौंपो")}</h1>
+        <p>{t("Switchboard ke andar chipka do. Saalon baad bhi deewar bolegi.")}</p>
       </header>
 
       <section className="paper qr-card">
         {qr ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={qr} alt="QR code — scan karke ghar se poochho" width={320} height={320} />
+          <img src={qr} alt={t("QR code — scan karke ghar se poochho")} width={320} height={320} />
         ) : (
-          <p className="status">QR ban raha hai…</p>
+          <p className="status">{t("QR ban raha hai…")}</p>
         )}
-        <strong>Scan karo, ghar se poochho</strong>
+        <strong>{t("Scan karo, ghar se poochho")}</strong>
         <span className="small">
-          Pipe kahan hai? Main valve? Paint code? Mistri ki awaaz mein jawab milega.
+          {t("Pipe kahan hai? Main valve? Paint code? Mistri ki awaaz mein jawab milega.")}
         </span>
         {url && <span className="small">{url}</span>}
       </section>
 
       <div className="row fill">
         <button type="button" className="btn" onClick={() => window.print()}>
-          Sticker print karo
+          {t("Sticker print karo")}
         </button>
       </div>
       <p className="lead">
-        Builder handover par ye sticker har ghar ke switchboard mein lagaye — naya malik scan kare,
-        deewar khud bata degi kahan drill karna hai aur kahan nahi.
+        {t(
+          "Builder handover par ye sticker har ghar ke switchboard mein lagaye — naya malik scan kare, deewar khud bata degi kahan drill karna hai aur kahan nahi.",
+        )}
       </p>
     </main>
   );

@@ -14,6 +14,7 @@ import { askLlm } from "@/lib/sarvam";
 const Body = z.object({
   question: z.string().trim().min(1).max(500),
   languageCode: z.string().max(10),
+  uiLanguage: z.enum(["hinglish", "en", "hi"]).optional(),
   wallId: z.string().nullable(),
   tapCm: z.object({ x: z.number(), y: z.number() }).nullable(),
   data: HomeDataSchema,
@@ -69,12 +70,21 @@ export async function POST(req: NextRequest) {
   if (!body.success) {
     return NextResponse.json({ error: "Sawaal ya ghar ka data sahi nahi hai." }, { status: 400 });
   }
-  const { question, languageCode, wallId, tapCm, data } = body.data;
+  const { question, languageCode, uiLanguage, wallId, tapCm, data } = body.data;
 
   let { intent, certain } = readIntent(question, data);
   if (!certain) intent = await readWithLlm(question, data).catch(() => intent);
 
-  const answer = buildAnswer(data, intent, { question, languageCode, wallId, tapCm });
+  // uiLanguage only picks the written script (Hinglish/English/Devanagari);
+  // the verdict and facts are unchanged, and Odia/other questions are still
+  // translated below, overriding text, speech and languageCode.
+  const answer = buildAnswer(data, intent, {
+    question,
+    languageCode,
+    wallId,
+    tapCm,
+    displayLang: uiLanguage,
+  });
 
   const language = LANG_NAMES[languageCode];
   if (language && languageCode !== "hi-IN" && languageCode !== "en-IN") {

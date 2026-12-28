@@ -3,11 +3,14 @@
 import { useState } from "react";
 import type { HomeData, MemoryFact, MemoryItem } from "@/lib/home";
 import { newId, saveMedia, useMediaUrl } from "@/lib/store";
-import { transcribeAudio } from "@/lib/voice";
+import { useLang } from "@/lib/i18n";
+import { errorMessage, transcribeAudio } from "@/lib/voice";
 import { AudioPlayer } from "./audio-player";
 import { Screws } from "./icons";
 import { RecordButton } from "./record-button";
 
+// Hinglish source strings; t() renders them in the UI language. A kind used
+// as a saved item's default label stays in this source form in the data.
 const KINDS: Record<MemoryItem["kind"], string> = {
   main_valve: "Main valve",
   paint_code: "Paint code",
@@ -20,17 +23,21 @@ const EMPTY: MemoryFact = { kind: "main_valve", label: "", value: "" };
 
 type Spoken = { audio: Blob; transcript: string; facts: MemoryFact[] };
 
+/** A message kept as its Hinglish source (+vars), translated at render. */
+type Msg = { source: string; vars?: Record<string, string | number> };
+
 /** Main valve, paint, tiles…: listed, and added by voice or by typing. */
 export function MemoryCard(props: {
   data: HomeData;
   update: (change: (current: HomeData) => HomeData) => Promise<boolean>;
 }) {
   const { data, update } = props;
+  const { t } = useLang();
   const [typed, setTyped] = useState<MemoryFact>(EMPTY);
   const [spoken, setSpoken] = useState<Spoken | null>(null);
   const [adding, setAdding] = useState(false);
   const [busy, setBusy] = useState("");
-  const [error, setError] = useState("");
+  const [error, setError] = useState<Msg | null>(null);
 
   function add(facts: MemoryFact[], audioUrl?: string): Promise<boolean> {
     return update((d) => ({
@@ -65,7 +72,10 @@ export function MemoryCard(props: {
       const facts: MemoryFact[] = res?.ok && reply?.items?.length ? reply.items : [plain];
       setSpoken({ audio, transcript, facts });
     } catch (e) {
-      setError(`${(e as Error).message} Neeche likh ke bhi jod sakte ho.`);
+      setError({
+        source: "{error} Neeche likh ke bhi jod sakte ho.",
+        vars: { error: errorMessage(e, t) },
+      });
     } finally {
       setBusy("");
     }
@@ -78,7 +88,7 @@ export function MemoryCard(props: {
       const audioUrl = await saveMedia(spoken.audio);
       if (await add(spoken.facts, audioUrl)) setSpoken(null);
     } catch {
-      setError("Awaaz save nahi hui. Phone mein jagah check karo.");
+      setError({ source: "Awaaz save nahi hui. Phone mein jagah check karo." });
     } finally {
       setBusy("");
     }
@@ -90,14 +100,14 @@ export function MemoryCard(props: {
 
   return (
     <section className="dado" id="memory">
-      <h2>Ghar ki yaaddaasht</h2>
+      <h2>{t("Ghar ki yaaddaasht")}</h2>
       <div className="paper diary">
         {data.memoryItems.map((m) => (
           <SavedItem
             key={m.id}
             item={m}
             onRemove={() => {
-              if (!confirm(`“${m.label}” hata dein?`)) return;
+              if (!confirm(t("“{label}” hata dein?", { label: m.label }))) return;
               void update((d) => ({ ...d, memoryItems: d.memoryItems.filter((x) => x.id !== m.id) }));
             }}
           />
@@ -105,7 +115,7 @@ export function MemoryCard(props: {
 
         {!adding && (
           <button type="button" className="btn wide" onClick={() => setAdding(true)}>
-            + Yaad rakho
+            {t("+ Yaad rakho")}
           </button>
         )}
       </div>
@@ -114,17 +124,17 @@ export function MemoryCard(props: {
         <div className="plate">
           <Screws />
           <RecordButton
-            title="Kya yaad rakhna hai?"
+            title={t("Kya yaad rakhna hai?")}
             busy={busy !== ""}
-            status={busy || "Bolke jodo, jaise “Main valve washbasin ke neeche hai”"}
+            status={t(busy || "Bolke jodo, jaise “Main valve washbasin ke neeche hai”")}
             onStart={() => {
-              setError("");
+              setError(null);
               setSpoken(null);
             }}
             onDone={onVoice}
-            onError={setError}
+            onError={(message) => setError({ source: message })}
           />
-          {error && <div className="error">{error}</div>}
+          {error && <div className="error">{t(error.source, error.vars)}</div>}
           {spoken && (
             <form
               onSubmit={(e) => {
@@ -133,7 +143,7 @@ export function MemoryCard(props: {
               }}
             >
               <p className="transcript">“{spoken.transcript}”</p>
-              <p className="status">Check karo, khaaskar number. Galat ho toh theek karke save karo.</p>
+              <p className="status">{t("Check karo, khaaskar number. Galat ho toh theek karke save karo.")}</p>
               {spoken.facts.map((fact, i) => (
                 <div key={i} className="row">
                   <FactFields
@@ -145,13 +155,13 @@ export function MemoryCard(props: {
                     className="link"
                     onClick={() => setFacts(spoken.facts.filter((_, j) => j !== i))}
                   >
-                    Hatao
+                    {t("Hatao")}
                   </button>
                 </div>
               ))}
               <div className="row">
                 <button className="btn" disabled={busy !== "" || spoken.facts.some((f) => !f.value.trim())}>
-                  Sahi hai, yaad rakho
+                  {t("Sahi hai, yaad rakho")}
                 </button>
               </div>
             </form>
@@ -166,7 +176,7 @@ export function MemoryCard(props: {
               }}
             >
               <FactFields fact={typed} onChange={setTyped} />
-              <button className="btn">Yaad rakho</button>
+              <button className="btn">{t("Yaad rakho")}</button>
             </form>
           )}
           <button
@@ -176,10 +186,10 @@ export function MemoryCard(props: {
             onClick={() => {
               setAdding(false);
               setSpoken(null);
-              setError("");
+              setError(null);
             }}
           >
-            Band karo
+            {t("Band karo")}
           </button>
         </div>
       )}
@@ -188,30 +198,31 @@ export function MemoryCard(props: {
 }
 
 function FactFields({ fact, onChange }: { fact: MemoryFact; onChange: (fact: MemoryFact) => void }) {
+  const { t } = useLang();
   return (
     <>
       <select
-        aria-label="Kis cheez ke baare mein"
+        aria-label={t("Kis cheez ke baare mein")}
         value={fact.kind}
         onChange={(e) => onChange({ ...fact, kind: e.target.value as MemoryFact["kind"] })}
       >
         {Object.entries(KINDS).map(([kind, name]) => (
           <option key={kind} value={kind}>
-            {name}
+            {t(name)}
           </option>
         ))}
       </select>
       <input
-        aria-label="Naam"
-        placeholder="Naam (optional)"
+        aria-label={t("Naam")}
+        placeholder={t("Naam (optional)")}
         maxLength={120}
         value={fact.label}
         onChange={(e) => onChange({ ...fact, label: e.target.value })}
       />
       <input
         className="grow"
-        aria-label="Kya yaad rakhna hai"
-        placeholder="Kya yaad rakhna hai?"
+        aria-label={t("Kya yaad rakhna hai")}
+        placeholder={t("Kya yaad rakhna hai?")}
         maxLength={500}
         value={fact.value}
         onChange={(e) => onChange({ ...fact, value: e.target.value })}
@@ -221,6 +232,7 @@ function FactFields({ fact, onChange }: { fact: MemoryFact; onChange: (fact: Mem
 }
 
 function SavedItem({ item, onRemove }: { item: MemoryItem; onRemove: () => void }) {
+  const { t } = useLang();
   const audio = useMediaUrl(item.audioUrl);
   return (
     <div className="diary-line">
@@ -228,7 +240,7 @@ function SavedItem({ item, onRemove }: { item: MemoryItem; onRemove: () => void 
         <span className="item-label">{item.label}</span>
         <strong>{item.value}</strong>
         <button type="button" className="link" onClick={onRemove}>
-          Hatao
+          {t("Hatao")}
         </button>
       </div>
       {audio && <AudioPlayer src={audio} label={item.label} />}

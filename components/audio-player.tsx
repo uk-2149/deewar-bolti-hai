@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useLang } from "@/lib/i18n";
 import { PlayIcon, StopIcon } from "./icons";
 
 const BARS = 26;
@@ -25,6 +26,7 @@ async function readWave(src: string): Promise<{ peaks: number[]; seconds: number
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.round(s) % 60).padStart(2, "0")}`;
 
 export function AudioPlayer({ src, label }: { src: string; label: string }) {
+  const { t } = useLang();
   const ref = useRef<HTMLAudioElement>(null);
   const [wave, setWave] = useState<{ src: string; peaks: number[]; seconds: number } | null>(null);
   const [playing, setPlaying] = useState(false);
@@ -61,13 +63,13 @@ export function AudioPlayer({ src, label }: { src: string; label: string }) {
       <button
         type="button"
         className="play"
-        aria-label={playing ? `${label} roko` : `${label} sunao`}
+        aria-label={playing ? t("{label} roko", { label }) : t("{label} sunao", { label })}
         onClick={toggle}
       >
         {playing ? <StopIcon /> : <PlayIcon />}
       </button>
       {failed ? (
-        <span className="status">Yeh audio is phone pe nahi chal raha.</span>
+        <span className="status">{t("Yeh audio is phone pe nahi chal raha.")}</span>
       ) : (
         <>
           <span className="wave" aria-hidden>

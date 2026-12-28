@@ -4,10 +4,12 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { enterDemo, logIn, signUp } from "@/lib/auth";
+import { useLang } from "@/lib/i18n";
 import { Screws } from "./icons";
 
 export function AuthForm({ mode }: { mode: "login" | "signup" }) {
   const router = useRouter();
+  const { t } = useLang();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -31,61 +33,66 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
   return (
     <main>
       <Link className="back" href="/">
-        ← Deewar Bolti Hai
+        {t("← Deewar Bolti Hai")}
       </Link>
       <header className="hero">
-        <h1>{signup ? "Apna ghar banao" : "Wapas aa gaye"}</h1>
-        <p>{signup ? "Ek username, ek password — bas. Ghar yaad rakhna shuru karo." : "Login karo, deewar tumhara intezaar kar rahi hai."}</p>
+        <h1>{signup ? t("Apna ghar banao") : t("Wapas aa gaye")}</h1>
+        <p>
+          {signup
+            ? t("Ek username, ek password — bas. Ghar yaad rakhna shuru karo.")
+            : t("Login karo, deewar tumhara intezaar kar rahi hai.")}
+        </p>
       </header>
 
       <form className="plate auth-card" onSubmit={submit}>
         <Screws />
         <label className="field">
-          Username
+          {t("Username")}
           <input
             autoFocus
             autoComplete="username"
-            placeholder="jaise utkal"
+            placeholder={t("jaise utkal")}
             maxLength={40}
             value={username}
             onChange={(e) => setUsername(e.target.value)}
           />
         </label>
         <label className="field">
-          Password
+          {t("Password")}
           <input
             type="password"
             autoComplete={signup ? "new-password" : "current-password"}
-            placeholder="kam se kam 6 akshar"
+            placeholder={t("kam se kam 6 akshar")}
             maxLength={100}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
           />
         </label>
-        {error && <div className="error">{error}</div>}
+        {error && <div className="error">{t(error)}</div>}
         <button className="btn wide" disabled={busy || !username.trim() || !password}>
-          {busy ? "Ek minute…" : signup ? "Account banao →" : "Login karo →"}
+          {busy ? t("Ek minute…") : signup ? t("Account banao →") : t("Login karo →")}
         </button>
         <p className="small status">
           {signup ? (
             <>
-              Pehle se account hai? <Link href="/login">Login karo</Link>
+              {t("Pehle se account hai?")} <Link href="/login">{t("Login karo")}</Link>
             </>
           ) : (
             <>
-              Naye ho? <Link href="/signup">Account banao</Link>
+              {t("Naye ho?")} <Link href="/signup">{t("Account banao")}</Link>
             </>
           )}
         </p>
         <p className="small status">
-          Sach ye hai: abhi account isi phone/browser mein banta hai (password hash karke, plain
-          text kabhi nahi). Server account + sync roadmap mein hai.
+          {t(
+            "Sach ye hai: abhi account isi phone/browser mein banta hai (password hash karke, plain text kabhi nahi). Server account + sync roadmap mein hai.",
+          )}
         </p>
       </form>
 
       <section className="dado">
-        <h2>Bina account ke dekho</h2>
-        <p>Demo ghar ready hai — TV wall, pipe ke nishaan, valve, paint code, sab.</p>
+        <h2>{t("Bina account ke dekho")}</h2>
+        <p>{t("Demo ghar ready hai — TV wall, pipe ke nishaan, valve, paint code, sab.")}</p>
         <button
           type="button"
           className="btn sunny wide"
@@ -94,7 +101,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
             router.push("/app");
           }}
         >
-          Demo ghar kholo →
+          {t("Demo ghar kholo →")}
         </button>
       </section>
     </main>

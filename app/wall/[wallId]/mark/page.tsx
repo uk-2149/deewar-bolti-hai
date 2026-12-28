@@ -7,6 +7,7 @@ import { Steps } from "@/components/steps";
 import { ANCHOR_LABEL, WallView } from "@/components/wall-view";
 import { cmToPhoto } from "@/lib/geometry";
 import { SAFETY_MARGIN_CM, type Anchor, type Point, type WallPath } from "@/lib/home";
+import { useLang } from "@/lib/i18n";
 import { newId, useHome } from "@/lib/store";
 
 type Tool = "anchor" | "path" | "safe";
@@ -20,18 +21,19 @@ const HELP: Record<Tool, string> = {
 export default function MarkPage() {
   const { wallId } = useParams<{ wallId: string }>();
   const { data, saveError, update } = useHome();
+  const { t } = useLang();
   const [tool, setTool] = useState<Tool>("anchor");
   const [anchorKind, setAnchorKind] = useState<Anchor["kind"]>("switchboard");
   const [points, setPoints] = useState<Point[]>([]);
   const [path, setPath] = useState({ kind: "pipe" as WallPath["kind"], label: "", width: "5", depth: "" });
 
-  if (!data) return <main className="status">Khul raha hai…</main>;
+  if (!data) return <main className="status">{t("Khul raha hai…")}</main>;
   const wall = data.walls.find((w) => w.id === wallId);
   if (!wall) {
     return (
       <main>
-        <p>Yeh deewar nahi mili.</p>
-        <Link className="back" href="/app">← Ghar</Link>
+        <p>{t("Yeh deewar nahi mili.")}</p>
+        <Link className="back" href="/app">{t("← Ghar")}</Link>
       </main>
     );
   }
@@ -94,23 +96,23 @@ export default function MarkPage() {
         done={[Boolean(wall.capturedAt), notes.length > 0, paths.length + zones.length > 0]}
         current={2}
       />
-      <h1>Nishaan lagao</h1>
-      {saveError && <div className="error">{saveError}</div>}
+      <h1>{t("Nishaan lagao")}</h1>
+      {saveError && <div className="error">{t(saveError)}</div>}
 
       <section>
         <div className="row fill tools">
-          {(["anchor", "path", "safe"] as const).map((t) => (
+          {(["anchor", "path", "safe"] as const).map((tk) => (
             <button
-              key={t}
+              key={tk}
               type="button"
-              className={t === tool ? "btn" : "btn quiet"}
-              aria-pressed={t === tool}
+              className={tk === tool ? "btn" : "btn quiet"}
+              aria-pressed={tk === tool}
               onClick={() => {
-                setTool(t);
+                setTool(tk);
                 setPoints([]);
               }}
             >
-              {{ anchor: "Switch / darwaza", path: "Pipe / wire", safe: "Khali jagah" }[t]}
+              {t({ anchor: "Switch / darwaza", path: "Pipe / wire", safe: "Khali jagah" }[tk])}
             </button>
           ))}
         </div>
@@ -124,13 +126,13 @@ export default function MarkPage() {
                 aria-pressed={k === anchorKind}
                 onClick={() => setAnchorKind(k)}
               >
-                {ANCHOR_LABEL[k]}
+                {t(ANCHOR_LABEL[k])}
               </button>
             ))}
           </div>
         )}
 
-        <p className="lead">{HELP[tool]}</p>
+        <p className="lead">{t(HELP[tool])}</p>
         <WallView wall={wall} data={data} showZones draftCm={points} onTap={onTap} />
 
         {tool === "path" && (
@@ -144,31 +146,33 @@ export default function MarkPage() {
             <div className="row">
               {notes
                 .flatMap((n) => n.tags)
-                .map((t, i) => (
+                .map((tag, i) => (
                   <button
                     key={i}
                     type="button"
                     className="chip"
-                    onClick={() => setPath({ ...path, label: t.label, kind: t.type === "valve" ? "pipe" : t.type })}
+                    onClick={() =>
+                      setPath({ ...path, label: tag.label, kind: tag.type === "valve" ? "pipe" : tag.type })
+                    }
                   >
-                    {t.label}
+                    {tag.label}
                   </button>
                 ))}
             </div>
             <div className="row">
               <select
-                aria-label="Kya hai"
+                aria-label={t("Kya hai")}
                 value={path.kind}
                 onChange={(e) => setPath({ ...path, kind: e.target.value as WallPath["kind"] })}
               >
-                <option value="pipe">Pipe</option>
-                <option value="wire">Wire</option>
-                <option value="drain">Drain</option>
+                <option value="pipe">{t("Pipe")}</option>
+                <option value="wire">{t("Wire")}</option>
+                <option value="drain">{t("Drain")}</option>
               </select>
               <input
                 className="grow"
-                aria-label="Naam"
-                placeholder="Naam, jaise “Garam paani ki line”"
+                aria-label={t("Naam")}
+                placeholder={t("Naam, jaise “Garam paani ki line”")}
                 maxLength={120}
                 value={path.label}
                 onChange={(e) => setPath({ ...path, label: e.target.value })}
@@ -176,7 +180,7 @@ export default function MarkPage() {
             </div>
             <div className="row">
               <label className="field">
-                Motai (cm)
+                {t("Motai (cm)")}
                 <input
                   type="number"
                   min="0.5"
@@ -186,12 +190,12 @@ export default function MarkPage() {
                 />
               </label>
               <label className="field">
-                Gehrai (cm)
+                {t("Gehrai (cm)")}
                 <input
                   type="number"
                   min="0"
                   step="0.5"
-                  placeholder="pata ho toh"
+                  placeholder={t("pata ho toh")}
                   value={path.depth}
                   onChange={(e) => setPath({ ...path, depth: e.target.value })}
                 />
@@ -199,7 +203,7 @@ export default function MarkPage() {
             </div>
             <div className="row">
               <button className="btn" disabled={!canSavePath}>
-                Rasta save karo ({points.length} point)
+                {t("Rasta save karo ({points} point)", { points: points.length })}
               </button>
               <button
                 type="button"
@@ -207,7 +211,7 @@ export default function MarkPage() {
                 disabled={!points.length}
                 onClick={() => setPoints(points.slice(0, -1))}
               >
-                Pichla point hatao
+                {t("Pichla point hatao")}
               </button>
             </div>
           </form>
@@ -216,13 +220,13 @@ export default function MarkPage() {
 
       {paths.length + zones.length + wall.anchors.length > 0 && (
         <section className="paper">
-          <h2>Is deewar pe</h2>
+          <h2>{t("Is deewar pe")}</h2>
           {wall.anchors
             .filter((a) => a.kind !== "floor_line")
             .map((a) => (
               <Item
                 key={a.kind}
-                name={ANCHOR_LABEL[a.kind]}
+                name={t(ANCHOR_LABEL[a.kind])}
                 onRemove={() =>
                   update((d) => ({
                     ...d,
@@ -236,32 +240,41 @@ export default function MarkPage() {
           {paths.map((p) => (
             <Item
               key={p.id}
-              name={`${p.label} (${p.safetyMarginCm} cm margin)`}
+              name={t("{label} ({margin} cm margin)", { label: p.label, margin: p.safetyMarginCm })}
               onRemove={() => update((d) => ({ ...d, paths: d.paths.filter((x) => x.id !== p.id) }))}
             />
           ))}
           {zones.map((z) => (
             <Item
               key={z.id}
-              name={z.kind === "safe" ? `✓ ${z.label} (area)` : `${z.label} (khatra area)`}
+              name={
+                  z.kind === "safe"
+                    ? t("✓ {label} (area)", { label: t(z.label) })
+                    : t("{label} (khatra area)", { label: t(z.label) })
+                }
               onRemove={() => update((d) => ({ ...d, zones: d.zones.filter((x) => x.id !== z.id) }))}
             />
           ))}
         </section>
       )}
       <Link className="btn last" href={`/wall/${wallId}`}>
-        Ho gaya, deewar se poochho →
+        {t("Ho gaya, deewar se poochho →")}
       </Link>
     </main>
   );
 }
 
 function Item({ name, onRemove }: { name: string; onRemove: () => void }) {
+  const { t } = useLang();
   return (
     <div className="item">
       <span>{name}</span>
-      <button type="button" className="link" onClick={() => confirm(`“${name}” hata dein?`) && onRemove()}>
-        Hatao
+      <button
+        type="button"
+        className="link"
+        onClick={() => confirm(t("“{name}” hata dein?", { name })) && onRemove()}
+      >
+        {t("Hatao")}
       </button>
     </div>
   );

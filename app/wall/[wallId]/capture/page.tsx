@@ -9,6 +9,7 @@ import { RecordButton } from "@/components/record-button";
 import { Steps } from "@/components/steps";
 import { VoiceNoteCard } from "@/components/voice-note";
 import { LANG_NAMES, type Tag, type VoiceNote } from "@/lib/home";
+import { useLang } from "@/lib/i18n";
 import { newId, saveMedia, useHome, useMediaUrl } from "@/lib/store";
 import { transcribeAudio } from "@/lib/voice";
 
@@ -24,6 +25,7 @@ const TAG_TYPES: Record<Tag["type"], string> = {
 export default function CapturePage() {
   const { wallId } = useParams<{ wallId: string }>();
   const { data, saveError, update } = useHome();
+  const { t, lang } = useLang();
   const wall = data?.walls.find((w) => w.id === wallId);
   const photo = useMediaUrl(wall?.photoUrl);
 
@@ -41,13 +43,13 @@ export default function CapturePage() {
     [draftUrl],
   );
 
-  if (!data) return <main className="status">Khul raha hai…</main>;
+  if (!data) return <main className="status">{t("Khul raha hai…")}</main>;
   if (!wall) {
     return (
       <main>
-        <p>Yeh deewar nahi mili.</p>
+        <p>{t("Yeh deewar nahi mili.")}</p>
         <Link className="back" href="/app">
-          ← Ghar
+          {t("← Ghar")}
         </Link>
       </main>
     );
@@ -65,7 +67,9 @@ export default function CapturePage() {
     if (
       marked &&
       !confirm(
-        "Photo badalne se purane nishaan galat jagah dikh sakte hain. Baad mein dobara check karna. Badlein?",
+        t(
+          "Photo badalne se purane nishaan galat jagah dikh sakte hain. Baad mein dobara check karna. Badlein?",
+        ),
       )
     ) {
       return;
@@ -126,7 +130,7 @@ export default function CapturePage() {
         body: JSON.stringify({ transcript }),
       });
       const reply = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(`Tags nahi bane, par transcript theek hai. ${reply.error ?? ""}`);
+      if (!res.ok) throw new Error(t("Tags nahi bane, par transcript theek hai. {detail}", { detail: reply.error ?? "" }));
       setDraft({ audio, url, transcript, language: language_code ?? "", tags: reply.tags });
     } catch (e) {
       setError((e as Error).message);
@@ -137,7 +141,7 @@ export default function CapturePage() {
 
   function editTag(index: number, change: Partial<Tag>) {
     if (!draft) return;
-    setDraft({ ...draft, tags: draft.tags.map((t, i) => (i === index ? { ...t, ...change } : t)) });
+    setDraft({ ...draft, tags: draft.tags.map((tag, i) => (i === index ? { ...tag, ...change } : tag)) });
   }
 
   async function saveNote() {
@@ -156,7 +160,7 @@ export default function CapturePage() {
             transcript: draft.transcript,
             language: draft.language,
             speakerRole: role,
-            tags: draft.tags.filter((t) => t.label.trim()),
+            tags: draft.tags.filter((tag) => tag.label.trim()),
           },
         ],
       }));
@@ -171,30 +175,30 @@ export default function CapturePage() {
   return (
     <main>
       <Link className="back" href={wall.capturedAt ? `/wall/${wallId}` : "/"}>
-        ← Wapas
+        {t("← Wapas")}
       </Link>
       <Steps wallId={wallId} done={[Boolean(wall.capturedAt), notes.length > 0, marked]} />
       <h1>{wall.name}</h1>
-      <p className="lead">Plaster se pehle: photo lo, phir mistri se bulwao.</p>
-      {saveError && <div className="error">{saveError}</div>}
+      <p className="lead">{t("Plaster se pehle: photo lo, phir mistri se bulwao.")}</p>
+      {saveError && <div className="error">{t(saveError)}</div>}
 
       <section id="photo">
         {photo && photo !== failedPhoto ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img className="photo" src={photo} alt="Pre-plaster wall" onError={() => setFailedPhoto(photo)} />
+          <img className="photo" src={photo} alt={t("Pre-plaster wall")} onError={() => setFailedPhoto(photo)} />
         ) : (
           <div className="wall">
-            <span className="hint">Seedhe saamne se, poori deewar</span>
+            <span className="hint">{t("Seedhe saamne se, poori deewar")}</span>
           </div>
         )}
         <label className="btn photo-label">
-          <CameraIcon /> {photo ? "Photo badlo" : "Deewar ki photo lagao"}
+          <CameraIcon /> {photo ? t("Photo badlo") : t("Deewar ki photo lagao")}
           <input type="file" accept="image/*" onChange={onPhoto} />
         </label>
         <div className="row fields">
           {(["widthCm", "heightCm"] as const).map((key) => (
             <label key={key} className="field">
-              {key === "widthCm" ? "Chaudai (cm)" : "Oonchai (cm)"}
+              {key === "widthCm" ? t("Chaudai (cm)") : t("Oonchai (cm)")}
               <input
                 key={wall[key]}
                 type="number"
@@ -209,18 +213,18 @@ export default function CapturePage() {
             </label>
           ))}
         </div>
-        <p className="small">Tape se naapo: 10 cm ka margin isi naap se banta hai.</p>
+        <p className="small">{t("Tape se naapo: 10 cm ka margin isi naap se banta hai.")}</p>
       </section>
 
       <section className="dado mistri" id="awaaz">
-        <h2 lang="hi">भैया, बताओ क्या कहाँ है</h2>
-        <p className="lead">Hindi, Odia, Hinglish, jo bhasha apni ho</p>
+        <h2 lang={lang === "en" ? "en" : "hi"}>{t("भैया, बताओ क्या कहाँ है")}</h2>
+        <p className="lead">{t("Hindi, Odia, Hinglish, jo bhasha apni ho")}</p>
         <div className="plate">
           <Screws />
           <RecordButton
             big
             busy={busy !== ""}
-            status={busy || "Bolo dabao aur batao"}
+            status={busy ? t(busy) : t("Bolo dabao aur batao")}
             onStart={() => {
               setError("");
               setDraft(null);
@@ -230,7 +234,7 @@ export default function CapturePage() {
           />
         </div>
         <label className="upload-label">
-          Mic nahi hai? Audio file upload karo
+          {t("Mic nahi hai? Audio file upload karo")}
           {/* WhatsApp shares voice notes as .mp4, which browsers treat as video */}
           <input
             type="file"
@@ -243,62 +247,62 @@ export default function CapturePage() {
             }}
           />
         </label>
-        {error && <div className="error">{error}</div>}
+        {error && <div className="error">{t(error)}</div>}
 
         {draft && (
           <div className="note paper">
-            <AudioPlayer src={draft.url} label="Recording" />
+            <AudioPlayer src={draft.url} label={t("Recording")} />
             {draft.transcript && (
               <>
                 <p className="transcript">“{draft.transcript}”</p>
-                <span className="lang-chip">{LANG_NAMES[draft.language] ?? "Language auto-detected"}</span>
+                <span className="lang-chip">{LANG_NAMES[draft.language] ?? t("Language auto-detected")}</span>
               </>
             )}
             {draft.tags.map((tag, i) => (
               <div key={i} className="row">
                 <select
-                  aria-label="Kya hai"
+                  aria-label={t("Kya hai")}
                   value={tag.type}
                   onChange={(e) => editTag(i, { type: e.target.value as Tag["type"] })}
                 >
                   {Object.entries(TAG_TYPES).map(([type, name]) => (
                     <option key={type} value={type}>
-                      {name}
+                      {t(name)}
                     </option>
                   ))}
                 </select>
                 <input
                   className="grow"
-                  aria-label="Naam"
+                  aria-label={t("Naam")}
                   maxLength={120}
                   value={tag.label}
                   onChange={(e) => editTag(i, { label: e.target.value })}
                 />
                 <span className="status">
-                  {tag.positionHint ? `“${tag.positionHint}”` : "jagah nahi batayi"}
+                  {tag.positionHint ? `“${tag.positionHint}”` : t("jagah nahi batayi")}
                 </span>
                 <button
                   type="button"
                   className="link"
                   onClick={() => setDraft({ ...draft, tags: draft.tags.filter((_, j) => j !== i) })}
                 >
-                  Hatao
+                  {t("Hatao")}
                 </button>
               </div>
             ))}
             {!busy && (
               <div className="row">
                 <label className="field">
-                  Kisne bola?
+                  {t("Kisne bola?")}
                   <select value={role} onChange={(e) => setRole(e.target.value as VoiceNote["speakerRole"])}>
-                    <option value="plumber">Plumber</option>
-                    <option value="electrician">Electrician</option>
-                    <option value="mason">Raj mistri</option>
-                    <option value="owner">Owner</option>
+                    <option value="plumber">{t("Plumber")}</option>
+                    <option value="electrician">{t("Electrician")}</option>
+                    <option value="mason">{t("Raj mistri")}</option>
+                    <option value="owner">{t("Owner")}</option>
                   </select>
                 </label>
                 <button type="button" className="btn" onClick={saveNote}>
-                  Sahi hai, save karo
+                  {t("Sahi hai, save karo")}
                 </button>
               </div>
             )}
@@ -312,7 +316,7 @@ export default function CapturePage() {
               type="button"
               className="link"
               onClick={() => {
-                if (!confirm("Yeh awaaz hamesha ke liye hat jayegi. Hatayein?")) return;
+                if (!confirm(t("Yeh awaaz hamesha ke liye hat jayegi. Hatayein?"))) return;
                 void update((d) => ({
                   ...d,
                   voiceNotes: d.voiceNotes.filter((x) => x.id !== n.id),
@@ -320,12 +324,12 @@ export default function CapturePage() {
                 }));
               }}
             >
-              Yeh awaaz hatao
+              {t("Yeh awaaz hatao")}
             </button>
           </div>
         ))}
         <Link className="btn sunny" href={`/wall/${wallId}/mark`}>
-          Ab pipe aur wire mark karo →
+          {t("Ab pipe aur wire mark karo →")}
         </Link>
       </section>
     </main>

@@ -138,14 +138,26 @@ const CHECK_FIRST: Line = {
 export function buildAnswer(
   data: HomeData,
   intent: Intent,
-  opts: { question: string; languageCode: string; wallId: string | null; tapCm: Point | null },
+  opts: {
+    question: string;
+    languageCode: string;
+    wallId: string | null;
+    tapCm: Point | null;
+    /** UI language for the written answer; speech still follows the question. */
+    displayLang?: "hinglish" | "en" | "hi";
+  },
 ): Answer {
   const lines: Line[] = [];
   const finish = (verdict: Answer["verdict"], noteId: string | null = null): Answer => {
-    const english = opts.languageCode === "en-IN";
+    // English if the UI is English or the question was; Hindi script if the
+    // UI is Hindi; Hinglish otherwise. Speech/TTS matches: en-IN for
+    // English, hi-IN for everything else (Odia etc. are translated by the
+    // ask route, which overrides text, speech and languageCode).
+    const english = opts.displayLang === "en" || opts.languageCode === "en-IN";
+    const shown = english ? "en" : opts.displayLang === "hi" ? "hi" : "hing";
     return {
       verdict,
-      text: lines.map((l) => (english ? l.en : l.hing)).join(" "),
+      text: lines.map((l) => l[shown]).join(" "),
       speech: lines.map((l) => (english ? l.en : l.hi)).join(" "),
       languageCode: english ? "en-IN" : "hi-IN",
       noteId,

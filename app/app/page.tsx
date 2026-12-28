@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { Guard, TopBar } from "@/components/app-shell";
 import type { HomeData } from "@/lib/home";
+import { useLang } from "@/lib/i18n";
 import { newId, setActiveHome, useApp } from "@/lib/store";
 
 function emptyHome(name: string, ownerId: string): HomeData {
@@ -28,11 +29,12 @@ export default function DashboardPage() {
 }
 
 function Dashboard({ username, demo }: { username: string; demo: boolean }) {
+  const { t } = useLang();
   const { app, saveError, updateApp, reset } = useApp();
   const [name, setName] = useState("");
   const [adding, setAdding] = useState(false);
 
-  if (!app) return <main className="status">Ghar khul raha hai…</main>;
+  if (!app) return <main className="status">{t("Ghar khul raha hai…")}</main>;
   // Demo session sees the demo home; an account sees its own homes + demo.
   const mine = app.homes.filter((h) => h.home.ownerId === username);
   const demoHomes = app.homes.filter((h) => h.home.isDemo);
@@ -54,14 +56,14 @@ function Dashboard({ username, demo }: { username: string; demo: boolean }) {
     <main>
       <TopBar session={{ username, demo }} />
       <header className="hero" style={{ paddingTop: 8 }}>
-        <h1>{demo ? "Demo ghar" : "Mere ghar"}</h1>
+        <h1>{demo ? t("Demo ghar") : t("Mere ghar")}</h1>
         <p>
           {demo
-            ? "Ye sample ghar hai — kholo, deewar se poochho, drill ka jawab suno."
-            : "Har ghar ki apni yaaddaasht. Kamra jodo, deewar jodo, mistri ki awaaz save karo."}
+            ? t("Ye sample ghar hai — kholo, deewar se poochho, drill ka jawab suno.")
+            : t("Har ghar ki apni yaaddaasht. Kamra jodo, deewar jodo, mistri ki awaaz save karo.")}
         </p>
       </header>
-      {saveError && <div className="error">{saveError}</div>}
+      {saveError && <div className="error">{t(saveError)}</div>}
 
       <section>
         <div className="tiles">
@@ -77,11 +79,17 @@ function Dashboard({ username, demo }: { username: string; demo: boolean }) {
                 <div className="bricks" />
                 <span className="wall-tile-text">
                   <span className="small">
-                    {h.home.isDemo ? "Demo ghar" : "Mera ghar"} · {h.rooms.length} kamre ·{" "}
-                    {h.walls.length} deewarein
+                    {h.home.isDemo ? t("Demo ghar") : t("Mera ghar")} ·{" "}
+                    {t(h.rooms.length === 1 ? "{count} kamra" : "{count} kamre", {
+                      count: h.rooms.length,
+                    })}{" "}
+                    ·{" "}
+                    {t(h.walls.length === 1 ? "{count} deewar" : "{count} deewarein", {
+                      count: h.walls.length,
+                    })}
                   </span>
                   <strong>{h.home.name}</strong>
-                  <b>{missing > 0 ? `${missing} photo baaki →` : "Kholo →"}</b>
+                  <b>{missing > 0 ? t("{count} photo baaki →", { count: missing }) : t("Kholo →")}</b>
                 </span>
               </Link>
             );
@@ -92,10 +100,10 @@ function Dashboard({ username, demo }: { username: string; demo: boolean }) {
           (adding ? (
             <form className="paper" onSubmit={addHome}>
               <label className="field">
-                Ghar ka naam
+                {t("Ghar ka naam")}
                 <input
                   autoFocus
-                  placeholder="Jaise “Top floor”, “Maa ka ghar”"
+                  placeholder={t("Jaise “Top floor”, “Maa ka ghar”")}
                   maxLength={120}
                   value={name}
                   onChange={(e) => setName(e.target.value)}
@@ -103,40 +111,41 @@ function Dashboard({ username, demo }: { username: string; demo: boolean }) {
               </label>
               <div className="row fill">
                 <button className="btn" disabled={!name.trim()}>
-                  Ghar jodo
+                  {t("Ghar jodo")}
                 </button>
                 <button type="button" className="btn quiet" onClick={() => setAdding(false)}>
-                  Rehne do
+                  {t("Rehne do")}
                 </button>
               </div>
             </form>
           ) : (
             <div className="row fill">
               <button type="button" className="btn dashed" onClick={() => setAdding(true)}>
-                + Naya ghar
+                {t("+ Naya ghar")}
               </button>
             </div>
           ))}
         {demo && (
           <p className="lead">
-            Apna ghar banana hai? <Link href="/signup">Account banao</Link> — ek minute lagega.
+            {t("Apna ghar banana hai?")} <Link href="/signup">{t("Account banao")}</Link>{" "}
+            {t("— ek minute lagega.")}
           </p>
         )}
       </section>
 
       <footer className="dado-foot">
         <p className="small">
-          Powered by Sarvam AI · <Link href="/handover">Handover QR sticker</Link>
+          {t("Powered by Sarvam AI")} · <Link href="/handover">{t("Handover QR sticker")}</Link>
         </p>
         <button
           type="button"
           className="link"
           onClick={() => {
-            if (confirm("Is phone ka saara data mit jayega. Sample ghar wapas laayein?"))
+            if (confirm(t("Is phone ka saara data mit jayega. Sample ghar wapas laayein?")))
               void reset();
           }}
         >
-          Sab mitao, sample ghar wapas lao
+          {t("Sab mitao, sample ghar wapas lao")}
         </button>
       </footer>
     </main>

@@ -1,5 +1,8 @@
+"use client";
+
 import Link from "next/link";
 import type { Wall } from "@/lib/home";
+import { useLang } from "@/lib/i18n";
 
 const PAINT = [
   ["#f3a6b8", "#c95f80"],
@@ -9,6 +12,7 @@ const PAINT = [
 
 /** A captured wall is painted. One without a photo is still bare brick. */
 export function WallTile({ wall, room, index }: { wall: Wall; room: string; index: number }) {
+  const { t } = useLang();
   const done = Boolean(wall.capturedAt);
   const [upper, lower] = PAINT[index % PAINT.length];
   return (
@@ -73,7 +77,7 @@ export function WallTile({ wall, room, index }: { wall: Wall; room: string; inde
       <span className="wall-tile-text">
         <span className="small">{room}</span>
         <strong>{wall.name}</strong>
-        <b>{done ? "Poochho →" : "Photo lo →"}</b>
+        <b>{done ? t("Poochho →") : t("Photo lo →")}</b>
       </span>
     </Link>
   );

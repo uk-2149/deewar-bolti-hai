@@ -1,5 +1,6 @@
 "use client";
 
+import { useLang } from "@/lib/i18n";
 import { MAX_SECONDS, useRecorder } from "@/lib/voice";
 import { MicIcon, StopIcon } from "./icons";
 
@@ -15,6 +16,7 @@ export function RecordButton(props: {
   onDone: (blob: Blob, filename: string) => void;
   onError: (message: string) => void;
 }) {
+  const { t } = useLang();
   const { recording, seconds, start, stop } = useRecorder(props.onDone);
 
   function begin() {
@@ -31,13 +33,13 @@ export function RecordButton(props: {
         disabled={props.busy}
       >
         {recording ? <StopIcon /> : <MicIcon />}
-        {recording ? "Ruko" : "Bolo"}
+        {recording ? t("Ruko") : t("Bolo")}
       </button>
       <div className="record-text">
-        {props.title && <h2>{props.title}</h2>}
+        {props.title && <h2>{t(props.title)}</h2>}
         <div className="record-status" role="status">
           {props.big && <span className={recording ? "lamp on" : "lamp"} />}
-          {recording ? "Sun raha hoon, bolte raho" : props.status}
+          {recording ? t("Sun raha hoon, bolte raho") : t(props.status)}
         </div>
         {(recording || props.big) && (
           <div className="timer">

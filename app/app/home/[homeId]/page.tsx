@@ -7,6 +7,7 @@ import { AskPanel } from "@/components/ask-panel";
 import { Crumbs, Guard, TopBar } from "@/components/app-shell";
 import { MemoryCard } from "@/components/memory-card";
 import type { HomeData } from "@/lib/home";
+import { useLang } from "@/lib/i18n";
 import { newId, setActiveHome, useApp } from "@/lib/store";
 
 export default function HomePage() {
@@ -22,6 +23,7 @@ function Home({
   session: { username: string; demo: boolean };
 }) {
   const router = useRouter();
+  const { t } = useLang();
   const { app, saveError, updateApp } = useApp();
   const [roomName, setRoomName] = useState("");
   const [addingRoom, setAddingRoom] = useState(false);
@@ -30,15 +32,15 @@ function Home({
 
   useEffect(() => setActiveHome(homeId), [homeId]);
 
-  if (!app) return <main className="status">Ghar khul raha hai…</main>;
+  if (!app) return <main className="status">{t("Ghar khul raha hai…")}</main>;
   const data = app.homes.find((h) => h.home.id === homeId);
   if (!data)
     return (
       <main>
         <TopBar session={session} />
-        <p>Ye ghar nahi mila.</p>
+        <p>{t("Ye ghar nahi mila.")}</p>
         <Link className="back" href="/app">
-          ← Mere ghar
+          {t("← Mere ghar")}
         </Link>
       </main>
     );
@@ -65,27 +67,27 @@ function Home({
   return (
     <main>
       <TopBar session={session} />
-      <Crumbs items={[{ label: "Mere ghar", href: "/app" }, { label: data.home.name }]} />
+      <Crumbs items={[{ label: t("Mere ghar"), href: "/app" }, { label: data.home.name }]} />
       <header className="title">
         <h1>{data.home.name}</h1>
-        {data.home.isDemo && <p>Demo ghar</p>}
+        {data.home.isDemo && <p>{t("Demo ghar")}</p>}
       </header>
-      {saveError && <div className="error">{saveError}</div>}
+      {saveError && <div className="error">{t(saveError)}</div>}
 
       <AskPanel
         data={data}
         wallId={null}
         tapCm={null}
-        examples={["Main valve kahan hai?", "Paint code kya hai?"]}
+        examples={[t("Main valve kahan hai?"), t("Paint code kya hai?")]}
       />
 
       <section>
         <div className="heading">
-          <h2>Kamre</h2>
-          {missing > 0 && <b>{missing} photo baaki</b>}
+          <h2>{t("Kamre")}</h2>
+          {missing > 0 && <b>{t("{count} photo baaki", { count: missing })}</b>}
         </div>
         {data.rooms.length === 0 && (
-          <p className="lead">Abhi koi kamra nahi hai. Pehla kamra jodo — jaise Living room.</p>
+          <p className="lead">{t("Abhi koi kamra nahi hai. Pehla kamra jodo — jaise Living room.")}</p>
         )}
         <div className="tiles">
           {data.rooms.map((r) => {
@@ -95,9 +97,13 @@ function Home({
               <Link key={r.id} className="wall-tile" href={`/app/home/${homeId}/room/${r.id}`}>
                 <div className="bricks" />
                 <span className="wall-tile-text">
-                  <span className="small">{walls.length} deewarein</span>
+                  <span className="small">
+                    {t(walls.length === 1 ? "{count} deewar" : "{count} deewarein", {
+                      count: walls.length,
+                    })}
+                  </span>
                   <strong>{r.name}</strong>
-                  <b>{pending > 0 ? `${pending} photo baaki →` : "Deewarein dekho →"}</b>
+                  <b>{pending > 0 ? t("{count} photo baaki →", { count: pending }) : t("Deewarein dekho →")}</b>
                 </span>
               </Link>
             );
@@ -107,10 +113,10 @@ function Home({
         {addingRoom ? (
           <form className="paper" onSubmit={addRoom}>
             <label className="field">
-              Kamre ka naam
+              {t("Kamre ka naam")}
               <input
                 autoFocus
-                placeholder="Jaise “Kitchen”, “Bedroom”"
+                placeholder={t("Jaise “Kitchen”, “Bedroom”")}
                 maxLength={120}
                 value={roomName}
                 onChange={(e) => setRoomName(e.target.value)}
@@ -118,17 +124,17 @@ function Home({
             </label>
             <div className="row fill">
               <button className="btn" disabled={!roomName.trim()}>
-                Kamra jodo
+                {t("Kamra jodo")}
               </button>
               <button type="button" className="btn quiet" onClick={() => setAddingRoom(false)}>
-                Rehne do
+                {t("Rehne do")}
               </button>
             </div>
           </form>
         ) : (
           <div className="row fill">
             <button type="button" className="btn dashed" onClick={() => setAddingRoom(true)}>
-              + Kamra
+              {t("+ Kamra")}
             </button>
           </div>
         )}
@@ -137,7 +143,7 @@ function Home({
       <MemoryCard data={data} update={update} />
 
       <section className="paper">
-        <h2>Ghar ki setting</h2>
+        <h2>{t("Ghar ki setting")}</h2>
         {renaming ? (
           <form
             className="row"
@@ -154,11 +160,11 @@ function Home({
               maxLength={120}
               value={newName}
               onChange={(e) => setNewName(e.target.value)}
-              aria-label="Ghar ka naya naam"
+              aria-label={t("Ghar ka naya naam")}
             />
-            <button className="btn">Save</button>
+            <button className="btn">{t("Save")}</button>
             <button type="button" className="btn quiet" onClick={() => setRenaming(false)}>
-              Rehne do
+              {t("Rehne do")}
             </button>
           </form>
         ) : (
@@ -171,20 +177,26 @@ function Home({
                 setRenaming(true);
               }}
             >
-              Naam badlo
+              {t("Naam badlo")}
             </button>
             {!data.home.isDemo && (
               <button
                 type="button"
                 className="link"
                 onClick={async () => {
-                  if (!confirm(`“${data.home.name}” aur uski saari deewarein mit jayengi. Pakka?`))
+                  if (
+                    !confirm(
+                      t("“{name}” aur uski saari deewarein mit jayengi. Pakka?", {
+                        name: data.home.name,
+                      }),
+                    )
+                  )
                     return;
                   if (await updateApp((a) => ({ homes: a.homes.filter((h) => h.home.id !== homeId) })))
                     router.push("/app");
                 }}
               >
-                Ghar hatao
+                {t("Ghar hatao")}
               </button>
             )}
           </div>
