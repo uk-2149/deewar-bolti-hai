@@ -63,19 +63,21 @@ desktop Chrome at phone size, using a synthetic voice)
 - Routes: `/api/transcribe` (`saaras:v4`), `/api/tags`, `/api/memory` and
   `/api/ask` (`sarvam-105b`), `/api/speak` (`bulbul:v4-flash`). Details: TECHNICAL §6.
 - `lib/store.ts`: data, photos and audio stay in this browser (IndexedDB).
-- `/handover`: QR sticker whose link carries the whole house in the URL
-  fragment (`lib/share.ts`), imported on load. Size-checked, no backend; a
-  malformed or oversized link says so and leaves the phone's own house alone.
 - With the APIs unreachable, asking still works (text + mistri audio, in
   Hindi/English); only the spoken answer is missing.
 
 **🔨 Not yet verified**
 - Real phone (iOS Safari especially), real mistri voice, site noise. Mic
   needs HTTPS on a phone. Odia answers need an Odia speaker's check.
-- The seed's wall photo is a real pre-plaster brick wall (CC0, credited in
-  `public/sample/CREDITS.md`) and its audio is still a **synthetic
-  placeholder**, labelled so in the UI. Replace the audio before the demo;
-  never present that clip as a real mistri.
+- The seed has **no real photo** (a drawing shows instead) and its audio is
+  a **synthetic placeholder**, labelled so in the UI. Replace both before
+  the demo; never present that clip as a real mistri.
+
+- ✅ Local account flow (28 Dec, Utkal asked): landing `/`, `/login`, `/signup`
+  (username+password, salted SHA-256 in localStorage — demo auth only, NOT
+  server security), demo mode without account, dashboard `/app` →
+  home → room → wall hierarchy. Data model: `AppData { homes: HomeData[] }`
+  in IndexedDB, migrating the old single-home record. Server auth/sync = roadmap.
 
 **📋 Next:** confirm Checkpoint 2 was submitted; real photo + mistri audio;
 phone test; demo video + submit (29 Dec).

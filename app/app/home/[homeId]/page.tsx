@@ -1,0 +1,195 @@
+"use client";
+
+import Link from "next/link";
+import { useParams, useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import { AskPanel } from "@/components/ask-panel";
+import { Crumbs, Guard, TopBar } from "@/components/app-shell";
+import { MemoryCard } from "@/components/memory-card";
+import type { HomeData } from "@/lib/home";
+import { newId, setActiveHome, useApp } from "@/lib/store";
+
+export default function HomePage() {
+  const { homeId } = useParams<{ homeId: string }>();
+  return <Guard>{(session) => <Home homeId={homeId} session={session} />}</Guard>;
+}
+
+function Home({
+  homeId,
+  session,
+}: {
+  homeId: string;
+  session: { username: string; demo: boolean };
+}) {
+  const router = useRouter();
+  const { app, saveError, updateApp } = useApp();
+  const [roomName, setRoomName] = useState("");
+  const [addingRoom, setAddingRoom] = useState(false);
+  const [renaming, setRenaming] = useState(false);
+  const [newName, setNewName] = useState("");
+
+  useEffect(() => setActiveHome(homeId), [homeId]);
+
+  if (!app) return <main className="status">Ghar khul raha hai…</main>;
+  const data = app.homes.find((h) => h.home.id === homeId);
+  if (!data)
+    return (
+      <main>
+        <TopBar session={session} />
+        <p>Ye ghar nahi mila.</p>
+        <Link className="back" href="/app">
+          ← Mere ghar
+        </Link>
+      </main>
+    );
+
+  const update = (change: (current: HomeData) => HomeData) =>
+    updateApp((a) => ({
+      homes: a.homes.map((h) => (h.home.id === homeId ? change(h) : h)),
+    }));
+
+  const missing = data.walls.filter((w) => !w.capturedAt).length;
+
+  async function addRoom(e: React.FormEvent) {
+    e.preventDefault();
+    const value = roomName.trim();
+    if (!value) return;
+    const roomId = newId("room");
+    const ok = await update((d) => ({
+      ...d,
+      rooms: [...d.rooms, { id: roomId, homeId, name: value }],
+    }));
+    if (ok) router.push(`/app/home/${homeId}/room/${roomId}`);
+  }
+
+  return (
+    <main>
+      <TopBar session={session} />
+      <Crumbs items={[{ label: "Mere ghar", href: "/app" }, { label: data.home.name }]} />
+      <header className="title">
+        <h1>{data.home.name}</h1>
+        {data.home.isDemo && <p>Demo ghar</p>}
+      </header>
+      {saveError && <div className="error">{saveError}</div>}
+
+      <AskPanel
+        data={data}
+        wallId={null}
+        tapCm={null}
+        examples={["Main valve kahan hai?", "Paint code kya hai?"]}
+      />
+
+      <section>
+        <div className="heading">
+          <h2>Kamre</h2>
+          {missing > 0 && <b>{missing} photo baaki</b>}
+        </div>
+        {data.rooms.length === 0 && (
+          <p className="lead">Abhi koi kamra nahi hai. Pehla kamra jodo — jaise Living room.</p>
+        )}
+        <div className="tiles">
+          {data.rooms.map((r) => {
+            const walls = data.walls.filter((w) => w.roomId === r.id);
+            const pending = walls.filter((w) => !w.capturedAt).length;
+            return (
+              <Link key={r.id} className="wall-tile" href={`/app/home/${homeId}/room/${r.id}`}>
+                <div className="bricks" />
+                <span className="wall-tile-text">
+                  <span className="small">{walls.length} deewarein</span>
+                  <strong>{r.name}</strong>
+                  <b>{pending > 0 ? `${pending} photo baaki →` : "Deewarein dekho →"}</b>
+                </span>
+              </Link>
+            );
+          })}
+        </div>
+
+        {addingRoom ? (
+          <form className="paper" onSubmit={addRoom}>
+            <label className="field">
+              Kamre ka naam
+              <input
+                autoFocus
+                placeholder="Jaise “Kitchen”, “Bedroom”"
+                maxLength={120}
+                value={roomName}
+                onChange={(e) => setRoomName(e.target.value)}
+              />
+            </label>
+            <div className="row fill">
+              <button className="btn" disabled={!roomName.trim()}>
+                Kamra jodo
+              </button>
+              <button type="button" className="btn quiet" onClick={() => setAddingRoom(false)}>
+                Rehne do
+              </button>
+            </div>
+          </form>
+        ) : (
+          <div className="row fill">
+            <button type="button" className="btn dashed" onClick={() => setAddingRoom(true)}>
+              + Kamra
+            </button>
+          </div>
+        )}
+      </section>
+
+      <MemoryCard data={data} update={update} />
+
+      <section className="paper">
+        <h2>Ghar ki setting</h2>
+        {renaming ? (
+          <form
+            className="row"
+            onSubmit={async (e) => {
+              e.preventDefault();
+              if (!newName.trim()) return;
+              if (await update((d) => ({ ...d, home: { ...d.home, name: newName.trim() } })))
+                setRenaming(false);
+            }}
+          >
+            <input
+              autoFocus
+              className="grow"
+              maxLength={120}
+              value={newName}
+              onChange={(e) => setNewName(e.target.value)}
+              aria-label="Ghar ka naya naam"
+            />
+            <button className="btn">Save</button>
+            <button type="button" className="btn quiet" onClick={() => setRenaming(false)}>
+              Rehne do
+            </button>
+          </form>
+        ) : (
+          <div className="row">
+            <button
+              type="button"
+              className="btn quiet"
+              onClick={() => {
+                setNewName(data.home.name);
+                setRenaming(true);
+              }}
+            >
+              Naam badlo
+            </button>
+            {!data.home.isDemo && (
+              <button
+                type="button"
+                className="link"
+                onClick={async () => {
+                  if (!confirm(`“${data.home.name}” aur uski saari deewarein mit jayengi. Pakka?`))
+                    return;
+                  if (await updateApp((a) => ({ homes: a.homes.filter((h) => h.home.id !== homeId) })))
+                    router.push("/app");
+                }}
+              >
+                Ghar hatao
+              </button>
+            )}
+          </div>
+        )}
+      </section>
+    </main>
+  );
+}

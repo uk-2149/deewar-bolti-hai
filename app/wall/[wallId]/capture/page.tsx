@@ -46,7 +46,7 @@ export default function CapturePage() {
     return (
       <main>
         <p>Yeh deewar nahi mili.</p>
-        <Link className="back" href="/">
+        <Link className="back" href="/app">
           ← Ghar
         </Link>
       </main>

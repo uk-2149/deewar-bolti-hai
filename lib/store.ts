@@ -2,12 +2,35 @@
 
 import { useCallback, useEffect, useState } from "react";
 import sample from "@/data/sample-home.json";
-import { HomeDataSchema, type HomeData } from "./home";
-import { decodeShare, readShareHash } from "./share";
+import { AppDataSchema, HomeDataSchema, type AppData, type HomeData } from "./home";
 
 /** The home, its photos and its audio live in this browser's IndexedDB. */
 
-const SEED = HomeDataSchema.parse(sample);
+const SEED: HomeData = (() => {
+  const parsed = HomeDataSchema.parse(sample);
+  return { ...parsed, home: { ...parsed.home, isDemo: true } };
+})();
+const ACTIVE_KEY = "deewar-active-home";
+
+export function setActiveHome(homeId: string) {
+  try { localStorage.setItem(ACTIVE_KEY, homeId); } catch {}
+}
+function activeHomeId(): string | null {
+  try { return localStorage.getItem(ACTIVE_KEY); } catch { return null; }
+}
+
+/** Loads all homes, migrating the old single-home record if present. */
+async function loadApp(): Promise<AppData> {
+  const savedApp = AppDataSchema.safeParse(await store("readonly", (s) => s.get("app")));
+  if (savedApp.success && savedApp.data.homes.length) return savedApp.data;
+  const savedHome = HomeDataSchema.safeParse(await store("readonly", (s) => s.get("home")));
+  const first = savedHome.success
+    ? { ...savedHome.data, home: { ...savedHome.data.home, isDemo: savedHome.data.home.isDemo ?? true } }
+    : SEED;
+  const app = { homes: [first] };
+  await store("readwrite", (s) => s.put(app, "app")).catch(() => {});
+  return app;
+}
 const MEDIA_PREFIX = "idb:";
 
 function store<T>(mode: IDBTransactionMode, run: (s: IDBObjectStore) => IDBRequest<T>): Promise<T> {
@@ -72,119 +95,25 @@ export function useMediaUrl(ref: string | undefined): string | null {
 
 const SAVE_FAILED = "Phone mein save nahi ho paya. Storage khaali karo ya private mode band karo.";
 
-/* ---------- a house arriving in a handover link (lib/share.ts) ---------- */
-
-type Incoming = { kind: "none" } | { kind: "bad"; message: string } | { kind: "ok"; data: HomeData };
-
-/** Read once per page load: the hash is the same on every hook call. */
-let claimed: Incoming | null = null;
-/** Set the moment a link's house is written, so a re-mount cannot re-import it. */
-let adopted = false;
-
-function incoming(): Incoming {
-  if (claimed) return claimed;
-  if (typeof window === "undefined") return { kind: "none" };
-  const payload = readShareHash(window.location.hash);
-  if (!payload) {
-    claimed = { kind: "none" };
-    return claimed;
-  }
-  const decoded = decodeShare(payload);
-  claimed = decoded.ok
-    ? { kind: "ok", data: decoded.data }
-    : { kind: "bad", message: decoded.message };
-  return claimed;
-}
-
-/** Drops the payload from the address bar so a reload does not re-import it. */
-function dropHash() {
-  if (typeof window === "undefined" || !window.location.hash) return;
-  window.history.replaceState(null, "", window.location.pathname + window.location.search);
-}
-
-export type ImportState = {
-  /** A house arrived in the link and this phone already had one: waiting for the owner's OK. */
-  pending: HomeData | null;
-  /** A house from the link was saved into this phone on load. */
-  adopted: boolean;
-  /** The link was there but unusable; the phone's own house is untouched. */
-  error: string;
-};
-
-export function useHome() {
-  const [data, setData] = useState<HomeData | null>(null);
+/** All homes + a saver. Used by dashboard / hierarchy pages. */
+export function useApp() {
+  const [app, setApp] = useState<AppData | null>(null);
   const [saveError, setSaveError] = useState("");
-  const [pending, setPending] = useState<HomeData | null>(null);
-  const [fromLink, setFromLink] = useState(false);
-  const [importError, setImportError] = useState("");
 
   useEffect(() => {
-    let cancelled = false;
-    const link = incoming();
-
-    // Already taken from the link earlier in this page's life: show it.
-    if (link.kind === "ok" && adopted) {
-      setData(link.data);
-      setFromLink(true);
-      return;
-    }
-
-    store("readonly", (s) => s.get("home"))
-      .then(async (saved) => {
-        if (cancelled) return;
-        const stored = HomeDataSchema.safeParse(saved);
-
-        if (link.kind === "ok") {
-          if (stored.success) {
-            // Never replace a house that is already on this phone without asking.
-            setPending(link.data);
-            setData(stored.data);
-            return;
-          }
-          adopted = true;
-          setData(link.data);
-          setFromLink(true);
-          dropHash();
-          try {
-            await store("readwrite", (s) => s.put(link.data, "home"));
-          } catch {
-            if (!cancelled) setSaveError(SAVE_FAILED);
-          }
-          return;
-        }
-
-        if (link.kind === "bad" && !cancelled) setImportError(link.message);
-
-        if (saved === undefined) return setData(SEED);
-        if (stored.success) return setData(stored.data);
-        setData(SEED);
-        setSaveError("Purana data khul nahi raha, isliye sample ghar dikh raha hai.");
-      })
+    loadApp()
+      .then(setApp)
       .catch(() => {
-        if (cancelled) return;
-        if (link.kind === "ok") {
-          // Storage is unusable, but the link's house can still be shown.
-          setData(link.data);
-          setFromLink(true);
-          return;
-        }
-        setData(SEED);
+        setApp({ homes: [SEED] });
         setSaveError(SAVE_FAILED);
       });
-
-    return () => {
-      cancelled = true;
-    };
   }, []);
 
-  /** Applies a change and saves it. Resolves to false if saving failed. */
-  const update = useCallback(async (change: (current: HomeData) => HomeData): Promise<boolean> => {
+  const updateApp = useCallback(async (change: (current: AppData) => AppData): Promise<boolean> => {
     try {
-      // Re-read, so a change never starts from a stale copy.
-      const saved = HomeDataSchema.safeParse(await store("readonly", (s) => s.get("home")));
-      const next = change(saved.success ? saved.data : SEED);
-      await store("readwrite", (s) => s.put(next, "home"));
-      setData(next);
+      const next = change(await loadApp());
+      await store("readwrite", (s) => s.put(next, "app"));
+      setApp(next);
       setSaveError("");
       return true;
     } catch {
@@ -195,32 +124,32 @@ export function useHome() {
 
   const reset = useCallback(async () => {
     await store("readwrite", (s) => s.clear()).catch(() => setSaveError(SAVE_FAILED));
-    setData(SEED);
+    setApp({ homes: [SEED] });
   }, []);
 
-  /** Opens the house that came in the link, replacing this phone's copy. */
-  const acceptImport = useCallback(async () => {
-    if (!pending) return;
-    try {
-      await store("readwrite", (s) => s.put(pending, "home"));
-      setData(pending);
-      setPending(null);
-      setFromLink(true);
-      setImportError("");
-      dropHash();
-    } catch {
-      setSaveError(SAVE_FAILED);
-    }
-  }, [pending]);
+  return { app, saveError, updateApp, reset };
+}
 
-  /** Keeps this phone's house and forgets the link. */
-  const dismissImport = useCallback(() => {
-    setPending(null);
-    setImportError("");
-    dropHash();
-  }, []);
+/**
+ * One home slice (active home, or the given id) with the original update
+ * contract, so wall/capture/mark/ask flows keep working unchanged.
+ */
+export function useHome(homeId?: string) {
+  const { app, saveError, updateApp, reset } = useApp();
+  const data: HomeData | null = app
+    ? (app.homes.find((h) => h.home.id === (homeId ?? activeHomeId())) ?? app.homes[0] ?? null)
+    : null;
 
-  const importState: ImportState = { pending, adopted: fromLink, error: importError };
+  const update = useCallback(
+    async (change: (current: HomeData) => HomeData): Promise<boolean> => {
+      const targetId = data?.home.id;
+      if (!targetId) return false;
+      return updateApp((current) => ({
+        homes: current.homes.map((h) => (h.home.id === targetId ? change(h) : h)),
+      }));
+    },
+    [data?.home.id, updateApp],
+  );
 
-  return { data, saveError, update, reset, importState, acceptImport, dismissImport };
+  return { data, saveError, update, reset };
 }

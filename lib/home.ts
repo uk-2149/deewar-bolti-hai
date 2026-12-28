@@ -77,7 +77,7 @@ const MemoryItemSchema = MemoryFactSchema.extend({
 });
 
 export const HomeDataSchema = z.object({
-  home: z.object({ id: z.string(), name: z.string() }),
+  home: z.object({ id: z.string(), name: z.string().max(120), ownerId: z.string().optional(), isDemo: z.boolean().optional() }),
   rooms: z.array(z.object({ id: z.string(), homeId: z.string(), name: z.string().max(120) })),
   walls: z.array(WallSchema),
   voiceNotes: z.array(VoiceNoteSchema),
@@ -110,3 +110,7 @@ export const LANG_NAMES: Record<string, string> = {
   "ta-IN": "Tamil",
   "te-IN": "Telugu",
 };
+
+/** All homes on this device. Each entry is one full HomeData slice. */
+export const AppDataSchema = z.object({ homes: z.array(HomeDataSchema) });
+export type AppData = z.infer<typeof AppDataSchema>;

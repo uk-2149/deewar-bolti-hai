@@ -31,7 +31,7 @@ export default function MarkPage() {
     return (
       <main>
         <p>Yeh deewar nahi mili.</p>
-        <Link className="back" href="/">← Ghar</Link>
+        <Link className="back" href="/app">← Ghar</Link>
       </main>
     );
   }

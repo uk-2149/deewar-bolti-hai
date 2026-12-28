@@ -20,7 +20,7 @@ export default function WallPage() {
     return (
       <main>
         <p>Yeh deewar nahi mili.</p>
-        <Link className="back" href="/">← Ghar</Link>
+        <Link className="back" href="/app">← Mere ghar</Link>
       </main>
     );
   }
@@ -29,7 +29,14 @@ export default function WallPage() {
 
   return (
     <main>
-      <Link className="back" href="/">← Ghar</Link>
+      <nav className="crumbs" aria-label="Breadcrumb" style={{ marginTop: 16 }}>
+        <span><Link href="/app">Mere ghar</Link></span>
+        <span aria-hidden> › </span>
+        <span><Link href={`/app/home/${data.home.id}`}>{data.home.name}</Link></span>
+        {room && (<><span aria-hidden> › </span><span><Link href={`/app/home/${data.home.id}/room/${room.id}`}>{room.name}</Link></span></>)}
+        <span aria-hidden> › </span>
+        <span><b>{wall.name}</b></span>
+      </nav>
       <header className="title">
         <h1>{wall.name}</h1>
         <p>{room?.name}</p>
