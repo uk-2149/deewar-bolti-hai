@@ -1,4 +1,6 @@
+import { headers } from "next/headers";
 import type { z } from "zod";
+import { overLimit } from "./rate-limit";
 
 /** Server-side Sarvam calls. Never import this from a client component. */
 
@@ -11,6 +13,13 @@ export class SarvamError extends Error {
   }
 }
 
+/** Call right before every Sarvam request. Throws a 429 when the limit is reached. */
+export async function checkLimit(): Promise<void> {
+  const forwarded = (await headers()).get("x-forwarded-for");
+  const message = overLimit(forwarded?.split(",")[0].trim() || "unknown");
+  if (message) throw new SarvamError(message, 429);
+}
+
 async function post(path: string, body: unknown): Promise<unknown> {
   const apiKey = process.env.SARVAM_API_KEY;
   if (!apiKey) {
@@ -19,6 +28,7 @@ async function post(path: string, body: unknown): Promise<unknown> {
       500,
     );
   }
+  await checkLimit();
   let res: Response;
   try {
     res = await fetch(`https://api.sarvam.ai${path}`, {

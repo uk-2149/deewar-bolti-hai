@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { SarvamError, checkLimit } from "@/lib/sarvam";
 
 /**
  * POST /api/transcribe
@@ -62,6 +63,13 @@ export async function POST(req: NextRequest) {
       { error: "Audio file bahut badi hai. 30 second ka voice note upload karo." },
       { status: 413 },
     );
+  }
+
+  try {
+    await checkLimit();
+  } catch (e) {
+    if (e instanceof SarvamError) return NextResponse.json({ error: e.message }, { status: e.status });
+    throw e;
   }
 
   const sarvamForm = new FormData();
