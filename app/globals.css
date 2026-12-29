@@ -185,7 +185,7 @@ label:has(> input[type="file"]:focus-visible) { outline: 3px solid var(--pink); 
   background: var(--plate); color: var(--ink); text-decoration: none; overflow-wrap: anywhere;
 }
 .wall-tile svg { display: block; width: 100%; height: auto; }
-.wall-tile .bricks { aspect-ratio: 168 / 116; background: var(--bricks); }
+.wall-tile .bricks { display: block; aspect-ratio: 168 / 116; background: var(--bricks); }
 .wall-tile.missing { background: var(--warn); }
 .wall-tile-text { display: flex; flex-direction: column; flex: 1; padding: 12px; }
 .wall-tile strong { font-size: 18px; line-height: 1.3; }
@@ -294,10 +294,12 @@ form.paper .row { margin: 0; }
 }
 
 /* Handover QR sticker */
+.paper.import-note { display: grid; gap: 8px; margin-top: 16px; }
+.import-note b { font-size: 18px; line-height: 1.3; }
 .qr-card { display: grid; justify-items: center; gap: 10px; text-align: center; padding: 28px 20px; }
 .qr-card img { max-width: 100%; height: auto; border: 3px solid var(--ink); border-radius: 12px; }
 @media print {
-  .back, .row, .lead { display: none; }
+  .back, .row, .lead, .no-print { display: none; }
   .qr-card { border: none; box-shadow: none; }
 }
 

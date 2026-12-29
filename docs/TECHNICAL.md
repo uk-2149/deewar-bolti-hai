@@ -113,21 +113,25 @@ Notes:
   ("switch ke upar"). Tag extraction must never invent positions (§6.3).
 - Rooms/walls form a graph (Living → TV wall; Bathroom → shower wall).
   There is no global 3D model of the house.
-- Sample: `data/sample-home.json` — one living-room TV wall (360×300 cm,
-  switchboard anchor at x=216, y=120), hot-water pipe path, danger/safe
+- Sample: `data/sample-home.json` — one living-room TV wall (360×203 cm,
+  switchboard anchor at x=256, y=124), hot-water pipe path, danger/safe
   zones, plumber voice note, main-valve/paint/tile memory items. Its photo is
-  `public/sample/tv-wall-pre-plaster.jpg`, a real CC0 brick wall cropped to
-  the wall's 6:5 aspect so zones and paths line up (credit:
-  `public/sample/CREDITS.md`).
+  AI-generated (`lib/sample-wall-photo.ts`), not a real wall; sources are in
+  `public/sample/CREDITS.md`.
 - **Handover link (FR-16, no backend):** `lib/share.ts` packs the whole
-  `HomeData` into the URL fragment — `/#ghar=v1.<base64url(tuple JSON)>`. The
-  fragment never reaches the server, so nothing is stored or logged. On load
-  `lib/store.ts` decodes it, validates it with `HomeDataSchema`, and either
-  saves it (phone has no house yet) or asks before replacing the phone's own
-  house. Malformed links and houses over `MAX_SHARE_BYTES` (2400, well inside
-  a version-40 QR's 2953) fail with a plain message. `idb:` media references
-  cannot travel and are dropped, so imported walls show the "photo baaki"
-  state instead of a broken image.
+  `HomeData` into the URL fragment — `/#ghar=v2.<base64url(deflate(tuple
+  JSON))>`. The fragment never reaches the server, so nothing is stored or
+  logged. The landing page (`components/import-notice.tsx`) decodes it,
+  validates it with `HomeDataSchema` and asks before opening. The house is
+  added as a separate home (`shared-<id>`, no owner, visible to anyone using
+  that browser) and never replaces another one; scanning the same house again
+  replaces only that copy, after saying so. Malformed links and houses over
+  `MAX_SHARE_BYTES` (2400, well inside a version-40 QR's 2953) fail with a
+  plain message. Photos and recordings on the phone (`idb:`) cannot travel, so
+  those walls open as a drawing with their zones and transcripts.
+- **Old sample wall:** `withSamplePhoto` in `lib/store.ts` swaps the earlier
+  sample TV wall for the current one only if nobody marked or resized it. It
+  never touches other walls.
 
 ## 5. Wall coordinate system (the "3D map" answer)
 
@@ -258,8 +262,8 @@ accounts may have Indus credits; verify credits landed before demo day.
 - **Handover link:** the payload sits in the URL fragment, so it is never sent
   to the deployment or its logs. It does contain the house's layout, wall
   sizes, zones and transcripts, so the printed sticker and the link are as
-  sensitive as the house itself. A link never replaces a house already on a
-  phone without the owner tapping through.
+  sensitive as the house itself. Nothing is saved from a link until the
+  person taps "Ye ghar kholo".
 
 ## 10. Testing
 

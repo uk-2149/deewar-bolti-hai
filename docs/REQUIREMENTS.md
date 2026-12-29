@@ -97,7 +97,8 @@
   full wizard is first cut if time slips — see §4.)*
 - **FR-16 💭 QR handover + family access:** QR sticker per wall opens that
   wall's ask view; family/tenant view-only access; builder→owner transfer.
-  *Roadmap; pitch only during hackathon.*
+  *Built so far (29 Dec): one QR per house that opens the whole house on
+  another phone. Per-wall stickers and view-only access are roadmap.*
 
 ## 2. Non-functional requirements
 

@@ -7,21 +7,43 @@ import { SAMPLE_WALL_PHOTO } from "./sample-wall-photo";
 
 /** The home, its photos and its audio live in this browser's IndexedDB. */
 
-/** Demo TV wall uses the realistic sample photo (geometry in sample-home.json is aligned to it). */
+const OLD_SAMPLE_PHOTO = /^\/?sample\//;
+
+/**
+ * Browsers that opened an earlier version still hold the old sample TV wall.
+ * Swap in the new one, but only if nobody has marked or resized it: the new
+ * photo is a different wall, so the owner's marks would land in the wrong
+ * place. Every other wall, path and zone is left exactly as it is.
+ */
 function withSamplePhoto(data: HomeData): HomeData {
   if (!data.home.isDemo) return data;
-  const demoWall = data.walls.find((w) => w.id === "wall-1");
-  if (!demoWall || (demoWall.photoUrl && !demoWall.photoUrl.startsWith("/sample/"))) return data;
+  const wall = data.walls.find((w) => w.id === "wall-1");
+  if (!wall || (wall.photoUrl && !OLD_SAMPLE_PHOTO.test(wall.photoUrl))) return data;
+
   const seed = HomeDataSchema.parse(sample);
+  const [seedWall] = seed.walls;
+  const seedIds = new Set([...seed.paths, ...seed.zones].map((mark) => mark.id));
+  const switchboard = wall.anchors.find((a) => a.kind === "switchboard");
+  const untouched =
+    [...data.paths, ...data.zones].every((m) => m.wallId !== wall.id || seedIds.has(m.id)) &&
+    wall.anchors.every((a) => a.kind === "switchboard" || a.kind === "floor_line") &&
+    // The sample wall as it was before and after the photo changed.
+    ((wall.widthCm === 360 && wall.heightCm === 300 && switchboard?.xCm === 216 && switchboard.yCm === 120) ||
+      (wall.widthCm === seedWall.widthCm &&
+        wall.heightCm === seedWall.heightCm &&
+        switchboard?.xCm === seedWall.anchors[0].xCm &&
+        switchboard.yCm === seedWall.anchors[0].yCm));
+  if (!untouched) return data;
+
   return {
     ...data,
-    walls: data.walls.map((w) =>
-      w.id === "wall-1" && (!w.photoUrl || w.photoUrl.startsWith("/sample/"))
-        ? { ...seed.walls[0], photoUrl: SAMPLE_WALL_PHOTO }
-        : w,
-    ),
-    zones: data.zones.some((z) => z.wallId === "wall-1") ? seed.zones : data.zones,
-    paths: data.paths.some((p) => p.wallId === "wall-1") ? seed.paths : data.paths,
+    walls: data.walls.map((w) => (w === wall ? { ...seedWall, photoUrl: SAMPLE_WALL_PHOTO } : w)),
+    // Marks the owner deleted stay deleted.
+    zones: data.zones.map((z) => (z.wallId === wall.id ? (seed.zones.find((s) => s.id === z.id) ?? z) : z)),
+    paths: data.paths.map((p) => {
+      const fresh = p.wallId === wall.id && seed.paths.find((s) => s.id === p.id);
+      return fresh ? { ...fresh, voiceNoteId: p.voiceNoteId } : p;
+    }),
   };
 }
 const SEED: HomeData = (() => {
@@ -36,6 +58,15 @@ export function setActiveHome(homeId: string) {
 function activeHomeId(): string | null {
   try { return localStorage.getItem(ACTIVE_KEY); } catch { return null; }
 }
+
+/** Homes this person can see: their own, the demo home, and any that arrived by QR (no owner). */
+export function visibleHomes(app: AppData, username: string | undefined): HomeData[] {
+  const own = app.homes.filter((h) => !h.home.isDemo && (!h.home.ownerId || h.home.ownerId === username));
+  return [...own, ...app.homes.filter((h) => h.home.isDemo)];
+}
+
+/** Id for a home that came from a handover link, so it never overwrites the original. */
+export const sharedHomeId = (id: string) => (id.startsWith("shared-") ? id : `shared-${id}`);
 
 /** Loads all homes, migrating the old single-home record if present. */
 async function loadApp(): Promise<AppData> {

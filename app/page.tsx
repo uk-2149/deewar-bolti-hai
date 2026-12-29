@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Screws } from "@/components/icons";
+import { ImportNotice } from "@/components/import-notice";
 import { useSession } from "@/components/app-shell";
 import { enterDemo } from "@/lib/auth";
 import { useLang } from "@/lib/i18n";
@@ -21,6 +22,7 @@ export default function LandingPage() {
 
   return (
     <main>
+      <ImportNotice />
       <header className="hero landing-hero">
         <p className="small status">{t("Sarvam AI se powered · Hindi · Odia · Hinglish")}</p>
         <h1 lang="hi">{t("दीवार बोलती है")}</h1>

@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { AskPanel } from "@/components/ask-panel";
 import { Crumbs, Guard, TopBar } from "@/components/app-shell";
 import { MemoryCard } from "@/components/memory-card";
+import { WallThumb } from "@/components/wall-thumb";
 import type { HomeData } from "@/lib/home";
 import { useLang } from "@/lib/i18n";
 import { SAMPLE_WALL_PHOTO } from "@/lib/sample-wall-photo";
@@ -112,7 +113,7 @@ function Home({
               <Link key={r.id} className="wall-tile" href={`/app/home/${homeId}/room/${r.id}`}>
                 {(() => { const ph = walls.find((w) => w.photoUrl && !w.photoUrl.startsWith("/sample/"))?.photoUrl; return (
                   <span className={ph ? "room-cover" : "room-cover pending"}>
-                    <img className="wall-thumb" src={ph ?? SAMPLE_WALL_PHOTO} alt="" />
+                    {ph ? <WallThumb photoUrl={ph} /> : <img className="wall-thumb" src={SAMPLE_WALL_PHOTO} alt="" />}
                     {!ph && (
                       <span className="pending-cover-label">
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l2-2h6l2 2h3v12H4z" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round"/><circle cx="12" cy="13" r="3.2" fill="none" stroke="currentColor" strokeWidth="1.8"/></svg>
