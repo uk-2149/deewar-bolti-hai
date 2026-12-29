@@ -3,6 +3,7 @@
 import Link from "next/link";
 import type { Wall } from "@/lib/home";
 import { useLang } from "@/lib/i18n";
+import { WallThumb } from "./wall-thumb";
 
 const PAINT = [
   ["#f3a6b8", "#c95f80"],
@@ -22,7 +23,7 @@ export function WallTile({ wall, room, index }: { wall: Wall; room: string; inde
     >
       {done && wall.photoUrl && !wall.photoUrl.startsWith("/sample/") ? (
         // Real captured photo thumbnail; seeded sample has no real photo yet.
-        <img className="wall-thumb" src={wall.photoUrl} alt="" />
+        <WallThumb photoUrl={wall.photoUrl} />
       ) : done ? (
         <svg viewBox="0 0 168 116" aria-hidden>
           <rect width="168" height="116" fill={upper} />

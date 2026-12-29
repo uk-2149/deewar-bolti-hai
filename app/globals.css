@@ -185,7 +185,7 @@ label:has(> input[type="file"]:focus-visible) { outline: 3px solid var(--pink); 
   background: var(--plate); color: var(--ink); text-decoration: none; overflow-wrap: anywhere;
 }
 .wall-tile svg { display: block; width: 100%; height: auto; }
-.wall-tile .bricks { aspect-ratio: 168 / 116; background: var(--bricks); }
+.wall-tile .bricks { display: block; aspect-ratio: 168 / 116; background: var(--bricks); }
 .wall-tile.missing { background: var(--warn); }
 .wall-tile-text { display: flex; flex-direction: column; flex: 1; padding: 12px; }
 .wall-tile strong { font-size: 18px; line-height: 1.3; }

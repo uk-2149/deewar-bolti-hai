@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { Guard, TopBar } from "@/components/app-shell";
+import { WallThumb } from "@/components/wall-thumb";
 import type { HomeData } from "@/lib/home";
 import { useLang } from "@/lib/i18n";
 import { newId, setActiveHome, useApp, visibleHomes } from "@/lib/store";
@@ -73,7 +74,7 @@ function Dashboard({ username, demo }: { username: string; demo: boolean }) {
                 href={`/app/home/${h.home.id}`}
                 onClick={() => setActiveHome(h.home.id)}
               >
-                {(() => { const ph = h.walls.find((w) => w.photoUrl && !w.photoUrl.startsWith("/sample/"))?.photoUrl; return ph ? <img className="wall-thumb" src={ph} alt="" /> : <div className="bricks" />; })()}
+                {(() => { const ph = h.walls.find((w) => w.photoUrl && !w.photoUrl.startsWith("/sample/"))?.photoUrl; return ph ? <WallThumb photoUrl={ph} /> : <div className="bricks" />; })()}
                 <span className="wall-tile-text">
                   <span className="small">
                     {t(h.home.isDemo ? "Demo ghar" : h.home.ownerId ? "Mera ghar" : "QR se aaya ghar")} ·{" "}
