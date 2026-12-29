@@ -40,19 +40,22 @@ From the home screen: open a wall → tap a spot → ask "Yahan TV laga sakta
 hoon?". New walls: photo + mistri's voice → mark pipes, wires and empty areas
 → ask. Everything is saved in this browser only.
 
-**Status (29 Dec 2026):** the full loop works in desktop Chrome with a live
-Sarvam key; not yet tested on a real phone. The sample wall photo and the
-photos on the landing page are **AI-generated**, not real sites, and the sample
-voice is a labelled computer-made placeholder, not a real mistri. Zones are
-guidance with a 10 cm margin, not a guarantee.
-
-**Handover QR (29 Dec 2026):** the sticker's link carries the house itself,
-compressed, in the URL fragment (`/#ghar=v2.…`). A phone that has never seen
-this house scans it and opens the same rooms, walls, zones, paths, transcripts
-and house memory: no account, no server, no upload. It is added next to any
-homes already on that phone. Photos and recordings made on the owner's phone
-stay on that phone, so those walls open as a drawing. A house too big for one
-QR is refused with a clear message. Not yet scanned with a real phone camera.
+**Status (29 Dec 2026):** live at https://deewar-bolti-hai.vercel.app — a
+story landing page ("Ek deewar ki kahani"), a proper app (dashboard →
+home → room → wall), and the full capture → zones → ask → mistri playback
+loop. UI in Hinglish / English / हिन्दी (navbar switcher); Odia questions
+are detected and answered in Odia. The sample wall photo is a realistic
+AI-generated sample, labelled as a sample in the UI — not a real capture —
+and the seeded mistri voice is a labelled synthetic placeholder. Accounts
+are local demo auth only (username + salted hash in this browser, no server
+accounts); homes, photos and audio live in this browser's IndexedDB and do
+not sync between phones — the QR handover link carries a house to another
+phone. Sarvam routes (`/api/transcribe`, `/api/tags`, `/api/memory`,
+`/api/ask`, `/api/speak`) run server-side with per-visitor and daily rate
+limits; geometry, never the LLM, decides danger/safe, and an unmarked wall
+answers "unknown", never "safe". Zones are guidance with a 10 cm margin,
+not a guarantee. Set `SARVAM_API_KEY` in `.env.local` (see `.env.example`);
+never commit a real key.
 
 Production check: `npm run build && npm start`.
 

@@ -7,8 +7,7 @@ import { ImportNotice } from "@/components/import-notice";
 import { useSession } from "@/components/app-shell";
 import { enterDemo } from "@/lib/auth";
 import { useLang } from "@/lib/i18n";
-import { SAMPLE_WALL_PHOTO } from "@/lib/sample-wall-photo";
-import { STORY_ASK_PHOTO, STORY_MISTRI_PHOTO, STORY_QR_PHOTO } from "@/lib/story-photos";
+import { SAMPLE_WALL_URL, STORY_ASK_URL, STORY_MISTRI_URL, STORY_QR_URL } from "@/lib/photo-urls";
 
 export default function LandingPage() {
   const router = useRouter();
@@ -58,7 +57,7 @@ export default function LandingPage() {
         <article className="story-chapter">
           <figure className="story-photo landing-wall">
             {/* AI-generated realistic sample photo, labelled as sample — not a real capture. */}
-            <img src={SAMPLE_WALL_PHOTO} alt={t("Plaster se pehle wali sample deewar")} />
+            <img src={SAMPLE_WALL_URL} fetchPriority="high" decoding="async" alt={t("Plaster se pehle wali sample deewar")} />
             <span className="landing-zone safe">{t("Khali — yahan safe hai")}</span>
             <span className="landing-zone danger">{t("Garam paani — drill mat karo")}</span>
           </figure>
@@ -81,7 +80,7 @@ export default function LandingPage() {
 
         <article className="story-chapter flip">
           <figure className="story-photo">
-            <img src={STORY_MISTRI_PHOTO} alt={t("Mistri deewar samjha raha hai, phone mein uski awaaz save ho rahi hai")} />
+            <img src={STORY_MISTRI_URL} loading="lazy" decoding="async" alt={t("Mistri deewar samjha raha hai, phone mein uski awaaz save ho rahi hai")} />
             <blockquote className="story-bubble mistri-bubble">
               “{t("Switchboard ke right se garam paani ki pipe seedha upar jaati hai. Left side khali hai, wahan TV lag sakta hai.")}”
             </blockquote>
@@ -99,7 +98,7 @@ export default function LandingPage() {
 
         <article className="story-chapter">
           <figure className="story-photo">
-            <img src={STORY_ASK_PHOTO} alt={t("Malik phone deewar ki taraf karke poochh raha hai")} />
+            <img src={STORY_ASK_URL} loading="lazy" decoding="async" alt={t("Malik phone deewar ki taraf karke poochh raha hai")} />
             <blockquote className="story-bubble ask-bubble">“{t("Yahan TV laga sakta hoon?")}”</blockquote>
           </figure>
           <div className="story-text">
@@ -119,7 +118,7 @@ export default function LandingPage() {
 
         <article className="story-chapter flip">
           <figure className="story-photo">
-            <img src={STORY_QR_PHOTO} alt={t("Switchboard ke andar lage QR sticker ko scan karte hue haath")} />
+            <img src={STORY_QR_URL} loading="lazy" decoding="async" alt={t("Switchboard ke andar lage QR sticker ko scan karte hue haath")} />
           </figure>
           <div className="story-text">
             <span className="story-num" aria-hidden="true">4</span>

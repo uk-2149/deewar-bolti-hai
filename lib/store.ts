@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import sample from "@/data/sample-home.json";
 import { AppDataSchema, HomeDataSchema, type AppData, type HomeData } from "./home";
-import { SAMPLE_WALL_PHOTO } from "./sample-wall-photo";
+import { SAMPLE_WALL_URL } from "./photo-urls";
 
 /** The home, its photos and its audio live in this browser's IndexedDB. */
 
@@ -18,6 +18,8 @@ const OLD_SAMPLE_PHOTO = /^\/?sample\//;
 function withSamplePhoto(data: HomeData): HomeData {
   if (!data.home.isDemo) return data;
   const wall = data.walls.find((w) => w.id === "wall-1");
+  if (wall?.photoUrl?.startsWith("data:image/"))
+    return { ...data, walls: data.walls.map((w) => (w === wall ? { ...w, photoUrl: SAMPLE_WALL_URL } : w)) };
   if (!wall || (wall.photoUrl && !OLD_SAMPLE_PHOTO.test(wall.photoUrl))) return data;
 
   const seed = HomeDataSchema.parse(sample);
@@ -37,7 +39,7 @@ function withSamplePhoto(data: HomeData): HomeData {
 
   return {
     ...data,
-    walls: data.walls.map((w) => (w === wall ? { ...seedWall, photoUrl: SAMPLE_WALL_PHOTO } : w)),
+    walls: data.walls.map((w) => (w === wall ? { ...seedWall, photoUrl: SAMPLE_WALL_URL } : w)),
     // Marks the owner deleted stay deleted.
     zones: data.zones.map((z) => (z.wallId === wall.id ? (seed.zones.find((s) => s.id === z.id) ?? z) : z)),
     paths: data.paths.map((p) => {

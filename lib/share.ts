@@ -1,5 +1,5 @@
 import { HomeDataSchema, type HomeData } from "./home";
-import { SAMPLE_WALL_PHOTO } from "./sample-wall-photo";
+import { SAMPLE_WALL_URL } from "./photo-urls";
 
 /**
  * Handover link payload (FR-16).
@@ -110,11 +110,11 @@ type Wire = {
 
 /** Only files shipped with the app can travel; photos and audio on this phone cannot. */
 const portable = (url: string | undefined): string | null =>
-  url === SAMPLE_WALL_PHOTO ? SAMPLE_PHOTO_REF : url?.startsWith("/sample/") ? url : null;
+  url === SAMPLE_WALL_URL || url?.startsWith("data:image/") ? SAMPLE_PHOTO_REF : url?.startsWith("/sample/") ? url : null;
 
 /** The reverse. Anything else in a link is ignored, so a link cannot load outside files. */
 const fromPortable = (ref: string | undefined): string | undefined =>
-  ref === SAMPLE_PHOTO_REF ? SAMPLE_WALL_PHOTO : ref?.startsWith("/sample/") ? ref : undefined;
+  ref === SAMPLE_PHOTO_REF ? SAMPLE_WALL_URL : ref?.startsWith("/sample/") ? ref : undefined;
 
 /** Three decimals is finer than a millimetre; more only costs QR space. */
 const round = (n: number): number => Math.round(n * 1000) / 1000;

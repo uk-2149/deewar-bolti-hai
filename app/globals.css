@@ -30,13 +30,7 @@ body {
   font-family: var(--font-text), var(--font-devanagari), var(--font-odia), system-ui, sans-serif;
   font-size: 16px; line-height: 1.5;
   color: var(--ink);
-  /* Subtle limewash/plaster texture over the firozi wall — CSS only, no image. */
-  background:
-    radial-gradient(ellipse 600px 300px at 15% 0%, rgba(255,255,255,.35), transparent 60%),
-    radial-gradient(ellipse 500px 260px at 90% 30%, rgba(23,64,139,.08), transparent 60%),
-    repeating-linear-gradient(0deg, rgba(255,255,255,.05) 0 2px, transparent 2px 5px),
-    repeating-linear-gradient(90deg, rgba(30,35,64,.03) 0 1px, transparent 1px 4px),
-    var(--wall);
+  background: radial-gradient(ellipse 700px 320px at 15% 0%, rgba(255,255,255,.3), transparent 60%), var(--wall);
 }
 main {
   max-width: 880px; min-height: 100dvh; margin: 0 auto; padding: 0 20px;
@@ -358,7 +352,7 @@ main.home-page { max-width: 1120px; gap: 20px; padding-bottom: 48px; }
 .pill { display:inline-flex; align-items:center; padding:3px 10px; border-radius:999px; background:rgba(255,255,255,.16); color:#fff; font-size:13px; font-weight:600; }
 .pill.warn { background:#fff3d6; color:#7a5200; } .pill.ok { background:#e2f4ea; color:var(--safe); }
 .home-stats { display:flex; gap:10px; margin:0; }
-.home-stats div { min-width:76px; padding:10px 14px; border-radius:14px; background:rgba(255,255,255,.12); backdrop-filter:blur(4px); text-align:center; }
+.home-stats div { min-width:76px; padding:10px 14px; border-radius:14px; background:rgba(255,255,255,.12); text-align:center; }
 .home-stats dt { font-size:12px; text-transform:uppercase; letter-spacing:.06em; opacity:.85; }
 .home-stats dd { margin:2px 0 0; font-size:24px; font-weight:700; line-height:1; }
 .home-grid { display:grid; gap:20px; align-items:start; }
@@ -447,17 +441,7 @@ main.home-page { max-width:1200px; gap:16px; padding:0 24px 40px; }
 
 /* ---------- home page: third polish pass (visual QA) ---------- */
 :root { --muted:#2e3552; }
-body {
-  background:
-    radial-gradient(ellipse 900px 480px at 50% -120px, rgba(255,255,255,.5), transparent 65%),
-    radial-gradient(ellipse 700px 520px at 0% 45%, rgba(23,64,139,.14), transparent 65%),
-    radial-gradient(ellipse 700px 520px at 100% 45%, rgba(216,27,115,.10), transparent 65%),
-    radial-gradient(ellipse 1200px 700px at 50% 115%, rgba(14,44,99,.16), transparent 65%),
-    repeating-linear-gradient(0deg, rgba(255,255,255,.05) 0 2px, transparent 2px 5px),
-    repeating-linear-gradient(90deg, rgba(30,35,64,.03) 0 1px, transparent 1px 4px),
-    linear-gradient(180deg, #b7e2de, var(--wall) 38%, #93cbc8);
-  background-attachment: fixed;
-}
+body { background: radial-gradient(ellipse 900px 480px at 50% -120px, rgba(255,255,255,.45), transparent 65%), linear-gradient(180deg, #b7e2de, var(--wall) 38%, #93cbc8); }
 /* 1. columns size to content; walls list fills the rooms panel */
 .home-grid { align-items:start; }
 .home-main .dado { flex:none; }
@@ -591,3 +575,6 @@ input::placeholder { color:#3d4460; font-weight:500; opacity:1; }
   .story-chapter.flip .story-photo { order: 2; }
   .story-chapter.flip .story-text { order: 1; }
 }
+
+.story-photo img,.wall-thumb{content-visibility:auto}
+img{max-width:100%}
