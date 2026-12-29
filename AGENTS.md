@@ -64,15 +64,20 @@ desktop Chrome at phone size, using a synthetic voice)
   `/api/ask` (`sarvam-105b`), `/api/speak` (`bulbul:v4-flash`). Details: TECHNICAL §6.
 - `lib/rate-limit.ts` caps Sarvam calls per visitor and per day (TECHNICAL §7).
 - `lib/store.ts`: data, photos and audio stay in this browser (IndexedDB).
+- `/handover` QR carries the whole house, compressed, in the link
+  (`lib/share.ts`); scanning adds it next to the phone's own homes
+  (`components/import-notice.tsx`). Photos and recordings do not travel.
 - With the APIs unreachable, asking still works (text + mistri audio, in
   Hindi/English); only the spoken answer is missing.
 
 **🔨 Not yet verified**
 - Real phone (iOS Safari especially), real mistri voice, site noise. Mic
   needs HTTPS on a phone. Odia answers need an Odia speaker's check.
-- The seed has **no real photo** (a drawing shows instead) and its audio is
-  a **synthetic placeholder**, labelled so in the UI. Replace both before
-  the demo; never present that clip as a real mistri.
+- The demo wall photo and the landing photos are **AI-generated**
+  (`lib/sample-wall-photo.ts`, `lib/story-photos.ts`) and the seed audio is a
+  **synthetic placeholder**, labelled so in the UI. Replace before the demo if
+  possible; never present them as a real site or a real mistri.
+- Handover QR scanned with a real phone camera, on screen and from paper.
 
 - ✅ Local account flow (28 Dec, Utkal asked): landing `/`, `/login`, `/signup`
   (username+password, salted SHA-256 in localStorage — demo auth only, NOT
