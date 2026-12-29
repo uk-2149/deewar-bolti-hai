@@ -5,7 +5,7 @@ import { useState } from "react";
 import { Guard, TopBar } from "@/components/app-shell";
 import type { HomeData } from "@/lib/home";
 import { useLang } from "@/lib/i18n";
-import { newId, setActiveHome, useApp } from "@/lib/store";
+import { newId, setActiveHome, useApp, visibleHomes } from "@/lib/store";
 
 function emptyHome(name: string, ownerId: string): HomeData {
   const homeId = newId("home");
@@ -35,10 +35,7 @@ function Dashboard({ username, demo }: { username: string; demo: boolean }) {
   const [adding, setAdding] = useState(false);
 
   if (!app) return <main className="status">{t("Ghar khul raha hai…")}</main>;
-  // Demo session sees the demo home; an account sees its own homes + demo.
-  const mine = app.homes.filter((h) => h.home.ownerId === username);
-  const demoHomes = app.homes.filter((h) => h.home.isDemo);
-  const shown = demo ? demoHomes : [...mine, ...demoHomes];
+  const shown = visibleHomes(app, username);
 
   async function addHome(e: React.FormEvent) {
     e.preventDefault();
@@ -79,7 +76,7 @@ function Dashboard({ username, demo }: { username: string; demo: boolean }) {
                 {(() => { const ph = h.walls.find((w) => w.photoUrl && !w.photoUrl.startsWith("/sample/"))?.photoUrl; return ph ? <img className="wall-thumb" src={ph} alt="" /> : <div className="bricks" />; })()}
                 <span className="wall-tile-text">
                   <span className="small">
-                    {h.home.isDemo ? t("Demo ghar") : t("Mera ghar")} ·{" "}
+                    {t(h.home.isDemo ? "Demo ghar" : h.home.ownerId ? "Mera ghar" : "QR se aaya ghar")} ·{" "}
                     {t(h.rooms.length === 1 ? "{count} kamra" : "{count} kamre", {
                       count: h.rooms.length,
                     })}{" "}

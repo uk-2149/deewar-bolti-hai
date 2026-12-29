@@ -141,4 +141,78 @@ export const dictC: Record<string, { en: string; hi: string }> = {
     en: "The question or house data is not right.",
     hi: "सवाल या घर का डेटा सही नहीं है।",
   },
+
+  // handover QR: app/handover, components/import-notice.tsx, lib/share.ts
+  "Link se ghar nahi khula.": {
+    en: "The link did not open a house.",
+    hi: "लिंक से घर नहीं खुला।",
+  },
+  "Theek hai": {
+    en: "OK",
+    hi: "ठीक है",
+  },
+  "Is QR mein ek ghar hai: “{name}”": {
+    en: "This QR holds a house: “{name}”",
+    hi: "इस QR में एक घर है: “{name}”",
+  },
+  "{walls} deewar, {paths} pipe/wire, {memory} yaadein.": {
+    en: "Walls: {walls}, pipes/wires: {paths}, memories: {memory}.",
+    hi: "दीवारें: {walls}, पाइप/वायर: {paths}, यादें: {memory}।",
+  },
+  "Yeh ghar is phone mein pehle se hai. Dobara khologe toh is phone mein kiye badlaav hat jayenge.": {
+    en: "This house is already on this phone. Opening it again removes the changes made to it on this phone.",
+    hi: "यह घर इस फ़ोन में पहले से है। दोबारा खोलोगे तो इस फ़ोन में किए बदलाव हट जाएँगे।",
+  },
+  "Is phone ke baaki ghar waise hi rahenge.": {
+    en: "The other homes on this phone stay as they are.",
+    hi: "इस फ़ोन के बाक़ी घर वैसे ही रहेंगे।",
+  },
+  "Ye ghar kholo": {
+    en: "Open this house",
+    hi: "यह घर खोलो",
+  },
+  "QR se aaya ghar": {
+    en: "From a QR",
+    hi: "QR से आया घर",
+  },
+  "Kaunsa ghar?": {
+    en: "Which house?",
+    hi: "कौन सा घर?",
+  },
+  "QR mein yeh ghar hai: {walls} deewar, {paths} pipe/wire, {memory} yaadein.": {
+    en: "This house is in the QR. Walls: {walls}, pipes/wires: {paths}, memories: {memory}.",
+    hi: "यह घर QR में है। दीवारें: {walls}, पाइप/वायर: {paths}, यादें: {memory}।",
+  },
+  "QR nahi ban paya. Page reload karke dobara dekho.": {
+    en: "Could not make the QR. Reload the page and try again.",
+    hi: "QR नहीं बन पाया। पेज रीलोड करके दोबारा देखो।",
+  },
+  "Link copy nahi hua. Browser ne rok diya.": {
+    en: "The link was not copied. The browser blocked it.",
+    hi: "लिंक कॉपी नहीं हुआ। ब्राउज़र ने रोक दिया।",
+  },
+  "Copy ho gaya": {
+    en: "Copied",
+    hi: "कॉपी हो गया",
+  },
+  "Link copy karo": {
+    en: "Copy the link",
+    hi: "लिंक कॉपी करो",
+  },
+  "Is phone par li gayi photo aur recording QR mein nahi jaati. Naksha, likhi hui baat aur yaadein jaati hain. Jo scan karega woh ghar ka naksha dekh sakta hai.": {
+    en: "Photos and recordings made on this phone are not in the QR. The wall map, transcripts and memories are. Anyone who scans it can see the map of the house.",
+    hi: "इस फ़ोन पर ली गई फ़ोटो और रिकॉर्डिंग QR में नहीं जाती। नक़्शा, लिखी हुई बात और यादें जाती हैं। जो स्कैन करेगा वह घर का नक़्शा देख सकता है।",
+  },
+  "Ghar is sticker ke liye bahut bada hai. Lambi transcripts sabse zyada jagah leti hain — thoda data hata ke dobara koshish karo.": {
+    en: "This house is too big for one sticker. Long transcripts take the most space — remove some data and try again.",
+    hi: "घर इस स्टिकर के लिए बहुत बड़ा है। लंबी ट्रांसक्रिप्ट सबसे ज़्यादा जगह लेती हैं — थोड़ा डेटा हटाकर दोबारा कोशिश करो।",
+  },
+  "Link adhoora ya kharab hai. QR poora scan hua ho to dobara koshish karo, warna jisne bheja hai usse naya link maango.": {
+    en: "The link is incomplete or damaged. Scan the whole QR again, or ask the sender for a new link.",
+    hi: "लिंक अधूरा या ख़राब है। पूरा QR दोबारा स्कैन करो, या भेजने वाले से नया लिंक माँगो।",
+  },
+  "Link khul gaya par isme ghar ka data theek nahi hai. Is phone ka apna ghar waisa hi hai; kuch badla nahi.": {
+    en: "The link opened, but the house data in it is not valid. Nothing on this phone has changed.",
+    hi: "लिंक खुल गया पर इसमें घर का डेटा ठीक नहीं है। इस फ़ोन में कुछ नहीं बदला।",
+  },
 };

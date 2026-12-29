@@ -439,10 +439,6 @@ export const dictA: Record<string, { en: string; hi: string }> = {
     en: "Scan it, ask the house",
     hi: "स्कैन करो, घर से पूछो",
   },
-  "Pipe kahan hai? Main valve? Paint code? Mistri ki awaaz mein jawab milega.": {
-    en: "Where is the pipe? The main valve? The paint code? You'll hear the answer in the mistri's voice.",
-    hi: "पाइप कहाँ है? मेन वाल्व? पेंट कोड? मिस्त्री की आवाज़ में जवाब मिलेगा।",
-  },
   "Sticker print karo": {
     en: "Print the sticker",
     hi: "स्टिकर प्रिंट करो",
